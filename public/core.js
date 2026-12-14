@@ -34,38 +34,60 @@
   };
 
   // ---------- الصوت والاهتزاز ----------
-  let ctx = null, loopTimer = null;
+  // نغمة بيجر قوية: 4 نبضات حادة ثم 4 أعلى، وتتكرر. تشتغل حتى لو الآيفون على الصامت (Safari 16.4+)
+  let ctx = null, master = null, loopTimer = null;
+  const setup = () => {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!master) {
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -10; comp.knee.value = 0; comp.ratio.value = 12; comp.attack.value = 0.002; comp.release.value = 0.1;
+      master = ctx.createGain(); master.gain.value = 1.0;
+      master.connect(comp).connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+  };
+  const note = (f, at, d, vol, type) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || "square"; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.004);
+    g.gain.setValueAtTime(vol, at + d - 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + d);
+    o.connect(g).connect(master); o.start(at); o.stop(at + d + 0.02);
+  };
   W.sound = {
     unlock() {
       try {
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === "suspended") ctx.resume();
+        if (navigator.audioSession) navigator.audioSession.type = "playback"; // يتجاهل زر الصامت في الآيفون
+        setup();
         const o = ctx.createOscillator(), g = ctx.createGain(); g.gain.value = 0.0001;
         o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.05);
         return true;
       } catch (e) { return false; }
     },
     ready() { return !!ctx && ctx.state === "running"; },
-    // نغمة بيجر: ثلاث نبضات مرتين
     beep(kind) {
       if (!ctx) return;
-      const pat = kind === "soft" ? [[880, 0, .12], [1175, .16, .16]] :
-        kind === "chime" ? [[784, 0, .18], [1047, .2, .28]] :
-        [[1320, 0, .09], [1320, .13, .09], [1320, .26, .09], [1568, .55, .09], [1568, .68, .09], [1568, .81, .09]];
-      const t0 = ctx.currentTime + 0.02;
-      pat.forEach(([f, at, d]) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = kind === "chime" ? "sine" : "square"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t0 + at);
-        g.gain.exponentialRampToValueAtTime(kind === "chime" ? 0.35 : 0.22, t0 + at + 0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + d);
-        o.connect(g).connect(ctx.destination); o.start(t0 + at); o.stop(t0 + at + d + 0.02);
-      });
+      setup();
+      const t0 = ctx.currentTime + 0.03;
+      if (kind === "soft") { note(880, t0, 0.12, 0.35, "sine"); note(1175, t0 + 0.16, 0.16, 0.35, "sine"); return 0.4; }
+      if (kind === "chime") { note(784, t0, 0.18, 0.6, "sine"); note(1047, t0 + 0.2, 0.3, 0.6, "sine"); return 0.55; }
+      // النغمة القوية
+      for (let i = 0; i < 4; i++) note(2100, t0 + i * 0.12, 0.07, 0.9);
+      for (let i = 0; i < 4; i++) note(2700, t0 + 0.56 + i * 0.12, 0.07, 0.9);
+      return 1.05;
     },
-    ring(everyMs) {
+    ring() {
       this.stop();
-      const once = () => { this.beep("ring"); try { navigator.vibrate && navigator.vibrate([400, 150, 400, 150, 700]); } catch (e) {} };
-      once(); loopTimer = setInterval(once, everyMs || 3500);
+      const once = () => {
+        this.beep("ring");
+        try { navigator.vibrate && navigator.vibrate([600, 150, 600, 150, 900]); } catch (e) {}
+      };
+      once(); loopTimer = setInterval(once, 1600);
+    },
+    test() { // تجربة قصيرة لما العميل يفعّل التنبيه
+      this.beep("ring");
+      try { navigator.vibrate && navigator.vibrate(300); } catch (e) {}
     },
     stop() { if (loopTimer) clearInterval(loopTimer); loopTimer = null; try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} }
   };

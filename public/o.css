@@ -13,8 +13,32 @@
 @keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
 .small{font-size:14px;margin:10px 0 0}
 .foot{width:100%;display:flex;flex-direction:column;align-items:center}
-.armed{width:100%;min-height:56px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ok);font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
-.armed svg{width:20px;height:20px}
+.armed{width:100%;margin-top:12px;border-radius:24px;background:var(--ok-bg);color:var(--ok);padding:14px 18px;display:flex;align-items:center;gap:12px;text-align:start}
+.armed svg{width:26px;height:26px;flex:none}.armed b{display:block;font-size:17px}.armed span{display:block;font-size:14px;color:#2E6A45}
+.arm{width:100%;border:0;border-radius:32px;background:var(--orange);color:var(--ink);padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.arm b{font-family:var(--f-head);font-size:24px;font-weight:900}.arm>span:last-child{font-size:15px;font-weight:500}
+.arm-ic{width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--orange);display:flex;align-items:center;justify-content:center;animation:ap 1.6s ease-in-out infinite}
+.arm-ic svg{width:32px;height:32px}
+@keyframes ap{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.coming{width:100%;min-height:120px;border:0;border-radius:32px;background:var(--egg);color:var(--on-egg);font-family:var(--f-head);font-size:34px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.coming span{font-family:var(--f-body);font-size:14px;font-weight:500;color:var(--on-egg2)}
+.coming:disabled{opacity:1;background:var(--ok);color:var(--paper)}.coming:disabled span{color:var(--paper)}
+body.is-ready.flash{animation:fl 1s steps(1) infinite}
+@keyframes fl{0%,49%{background:var(--accent,var(--orange))}50%,100%{background:#FFE3D4}}
+#btn-game{margin-top:0}
+/* اللعبة */
+.game{position:fixed;inset:0;z-index:20;background:var(--cotton);display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + var(--safe-t)) 16px calc(16px + var(--safe-b));overflow:auto}
+.g-bar{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600}
+.g-bar .num{font-size:26px}.g-bar>span{display:flex;align-items:center;gap:6px}.g-bar .pulse{width:8px;height:8px}
+.g-bar .icon-btn{margin-inline-start:auto;width:40px;height:40px}
+.g-score{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:baseline;padding:0 6px;color:var(--ink2)}
+.g-score>b{font-family:var(--f-head);font-size:22px;color:var(--ink)}.g-score .num{font-size:22px;color:var(--ink)}
+.g-wrap{position:relative;width:min(92vw,400px);aspect-ratio:1}
+#g-cv{width:100%;height:100%;border-radius:24px;background:var(--egg);touch-action:none;display:block}
+.g-start{position:absolute;inset:0;margin:auto;width:fit-content;height:56px;padding:0 30px;border:0;border-radius:999px;background:var(--orange);color:var(--ink);font-family:var(--f-head);font-weight:900;font-size:20px}
+.g-pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px}
+.g-pad button{border:0;border-radius:18px;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.g-pad svg{width:24px;height:24px}
 .link{background:none;border:0;min-height:44px;padding:0 8px;margin-top:4px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:inherit}
 .brand{height:18px;margin-top:16px;opacity:.6}
 /* حالة جاهز: الشاشة كلها بلون المحل */

@@ -26,33 +26,58 @@
   <main id="v-wait" class="view hide">
     <div class="center grow">
       <span class="muted lbl">رقم طلبك</span>
-      <span id="w-num" class="num big" aria-live="off"></span>
-      <span class="state" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span>يتحضّر</span>
-      <span id="w-since" class="muted small"></span>
+      <span id="w-num" class="num big"></span>
+      <span id="w-state" class="state hide" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span>يتحضّر</span>
     </div>
     <div class="foot">
-      <button id="btn-arm" class="btn primary lg block" type="button">فعّل التنبيه</button>
-      <div id="armed" class="armed hide" role="status">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
-        بننبهك أول ما يجهز
+      <button id="btn-arm" class="arm" type="button">
+        <span class="arm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <b>اضغط هنا عشان يرن جوالك</b>
+        <span>بنسمّعك الصوت مرة للتجربة</span>
+      </button>
+      <p id="arm-hint" class="muted small">ارفع صوت جوالك · بدون تطبيق</p>
+      <div id="armed-box" class="hide" style="width:100%">
+        <button id="btn-game" class="btn dark lg block" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-3 2-4 4-4h6c2 0 3-1 3-3s-1-3-3-3H9"/><circle cx="17.5" cy="17" r="2.5"/></svg>
+          العب الثعبان وأنت تنتظر
+        </button>
+        <div class="armed" role="status">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+          <div><b>جوالك بيرن أول ما يجهز</b><span>خلّ الصفحة مفتوحة، حتى لو الجوال على الصامت</span></div>
+        </div>
+        <button id="btn-push" class="link hide" type="button">نبّهني حتى لو قفلت الجوال</button>
       </div>
-      <p id="arm-hint" class="muted small">خلّ الصفحة مفتوحة لين يجهز طلبك</p>
-      <button id="btn-push" class="link hide" type="button">نبّهني حتى لو قفلت الجوال</button>
     </div>
   </main>
 
   <main id="v-ready" class="view hide" role="alert">
     <div class="center grow">
-      <h1 class="h1 xl">جاهز!</h1>
+      <h1 class="h1 xl">طلبك جاهز!</h1>
       <span id="r-num" class="num big beat"></span>
-      <span class="pick">استلمه من الكاونتر</span>
+      <span class="pick">تفضّل الكاونتر</span>
     </div>
     <div class="foot">
-      <button id="btn-coming" class="btn dark lg block" type="button">جاي!</button>
-      <p id="coming-hint" class="small">نبلّغ الكاشير إنك في الطريق</p>
-      <button id="btn-mute" class="link" type="button">أوقف الصوت</button>
+      <button id="btn-coming" class="coming" type="button">جاي!<span id="coming-hint">يوقف الصوت ويبلّغ الكاشير</span></button>
     </div>
   </main>
+
+  <!-- لعبة الثعبان -->
+  <section id="game" class="game hide" aria-label="لعبة الثعبان">
+    <div class="g-bar">
+      <b id="g-num" class="num"></b>
+      <span><span class="pulse" aria-hidden="true"></span>يتحضّر · بنقطع اللعبة أول ما يجهز</span>
+      <button id="g-close" class="icon-btn" type="button" aria-label="اقفل اللعبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="g-score"><b>الثعبان</b><span>النقاط <b id="g-pts" class="num">0</b> · أفضل <span id="g-best">0</span></span></div>
+    <div class="g-wrap"><canvas id="g-cv" width="340" height="340"></canvas><button id="g-start" class="g-start" type="button">ابدأ</button></div>
+    <div class="g-pad">
+      <span></span><button type="button" data-d="up" aria-label="فوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><span></span>
+      <button type="button" data-d="right" aria-label="يمين"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" data-d="down" aria-label="تحت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" data-d="left" aria-label="يسار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    </div>
+    <p class="muted small" style="margin:0">اسحب بإصبعك على اللوحة أو استخدم الأسهم</p>
+  </section>
 
   <main id="v-rate" class="view hide">
     <div class="center grow">
@@ -85,6 +110,7 @@
 </div>
 <script src="/supabase.js"></script>
 <script src="/core.js"></script>
+<script src="/snake.js"></script>
 <script src="/o.js"></script>
 </body>
 </html>

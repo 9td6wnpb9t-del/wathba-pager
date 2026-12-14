@@ -5,25 +5,27 @@
   const token = (location.pathname.match(/\/o\/([A-Za-z0-9_-]{16,40})/) || [])[1] || new URLSearchParams(location.search).get("t");
   const api = await WP.init();
   const armKey = "wp_armed_" + token;
-  let last = null, armed = localStorage.getItem(armKey) === "1", muted = false, saidComing = false, lastCalls = 0, timer = null, titleTimer = null, stars = 0;
+  let last = null, armed = localStorage.getItem(armKey) === "1", saidComing = false, lastCalls = 0, timer = null, titleTimer = null, stars = 0;
 
   const show = id => { ["loading", "missing", "wait", "ready", "rate", "done", "cancel"].forEach(v => $("#v-" + v).classList.toggle("hide", v !== id)); };
 
   function setArmedUi() {
     $("#btn-arm").classList.toggle("hide", armed);
-    $("#armed").classList.toggle("hide", !armed);
-    $("#arm-hint").textContent = armed ? "لا تقفل الصفحة" : "خلّ الصفحة مفتوحة لين يجهز طلبك";
+    $("#arm-hint").classList.toggle("hide", armed);
+    $("#armed-box").classList.toggle("hide", !armed);
+    $("#w-state").classList.toggle("hide", !armed);
     const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && WP.cfg.vapidPublic && Notification.permission !== "denied";
     $("#btn-push").classList.toggle("hide", !(armed && canPush && Notification.permission !== "granted"));
   }
 
   $("#btn-arm").onclick = async () => {
-    WP.sound.unlock(); WP.sound.beep("soft"); WP.keepAwake();
+    WP.sound.unlock(); WP.sound.test(); WP.keepAwake();
     armed = true; localStorage.setItem(armKey, "1"); setArmedUi();
     // على الأجهزة اللي تدعم الإشعارات بدون تثبيت (أندرويد والكمبيوتر) نطلبها مباشرة
     const iosBrowser = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.navigator.standalone;
     if (!iosBrowser) subscribePush();
   };
+  $("#btn-game").onclick = () => { WP.sound.unlock(); window.Snake && Snake.open(last ? (last.number || last.name || "") : "", () => {}); };
   $("#btn-push").onclick = subscribePush;
 
   async function subscribePush() {
@@ -59,36 +61,34 @@
     document.querySelector('meta[name=theme-color]').content = isReady ? (o.color || "#FF6420") : "#EEEAE4";
 
     if (o.status === "waiting") {
-      show("wait"); setArmedUi(); WP.sound.stop(); flashTitle(false);
-      $("#w-since").textContent = "طلبت قبل " + WP.ago(o.created_at);
+      show("wait"); setArmedUi(); WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash");
     } else if (isReady) {
+      if (window.Snake && Snake.isOpen) Snake.close(); // نقطع اللعبة أول ما يجهز
       show("ready");
       const recalled = o.calls > lastCalls && lastCalls > 0;
       if (!last || last.status !== "ready" || recalled) {
         saidComing = o.alert === "coming" && !recalled;
-        muted = false;
-        if (!saidComing) { WP.sound.ring(3500); flashTitle(true); }
+        if (!saidComing) { WP.sound.ring(); flashTitle(true); document.body.classList.add("flash"); }
         api.ack(token, "delivered").catch(() => {});
       }
       if (document.visibilityState === "visible") api.ack(token, "seen").catch(() => {});
-      $("#btn-coming").disabled = saidComing;
-      $("#btn-coming").textContent = saidComing ? "تمام، ننتظرك" : "جاي!";
-      $("#coming-hint").textContent = saidComing ? "الكاشير عرف إنك جاي" : "نبلّغ الكاشير إنك في الطريق";
-      $("#btn-mute").classList.toggle("hide", saidComing || muted);
+      setComingUi();
     } else if (o.status === "picked") {
-      WP.sound.stop(); flashTitle(false);
+      WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash");
       show(o.rated && !stars ? "done" : "rate");
-    } else if (o.status === "cancelled") { WP.sound.stop(); flashTitle(false); show("cancel"); }
+    } else if (o.status === "cancelled") { WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash"); if (window.Snake && Snake.isOpen) Snake.close(); show("cancel"); }
     lastCalls = o.calls; last = o;
   }
 
+  function setComingUi() {
+    $("#btn-coming").disabled = saidComing;
+    $("#btn-coming").firstChild.nodeValue = saidComing ? "تمام، ننتظرك" : "جاي!";
+    $("#coming-hint").textContent = saidComing ? "الكاشير عرف إنك جاي" : "يوقف الصوت ويبلّغ الكاشير";
+  }
   $("#btn-coming").onclick = async () => {
-    saidComing = true; WP.sound.stop(); flashTitle(false);
-    $("#btn-coming").disabled = true; $("#btn-coming").textContent = "تمام، ننتظرك";
-    $("#coming-hint").textContent = "الكاشير عرف إنك جاي"; $("#btn-mute").classList.add("hide");
+    saidComing = true; WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash"); setComingUi();
     try { await api.ack(token, "coming"); } catch (e) {}
   };
-  $("#btn-mute").onclick = () => { muted = true; WP.sound.stop(); flashTitle(false); $("#btn-mute").classList.add("hide"); };
 
   // التقييم
   const starSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1 6.1 20.3l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
