@@ -10,6 +10,26 @@
   },
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "tasaq.net"
+        }
+      ],
+      "destination": "/tasaq-home"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.tasaq.net"
+        }
+      ],
+      "destination": "/tasaq-home"
+    },
+    {
       "source": "/o/:token",
       "destination": "/o"
     },
