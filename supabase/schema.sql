@@ -127,6 +127,11 @@ revoke all on public.app_secrets from authenticated;
 revoke insert, update, delete on public.orgs, public.branches, public.members, public.orders, public.order_events, public.push_subs, public.ratings from authenticated;
 grant select on public.orgs, public.branches, public.members, public.orders, public.order_events, public.ratings to authenticated;
 
+-- الخادم (مفتاح الخدمة) يحتاج صلاحية كاملة على الجداول (المشاريع الجديدة ما تعطيها تلقائياً)
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+
 -- ===================== أدوات داخلية =====================
 create or replace function public._rand_code(n int) returns text
 language plpgsql volatile set search_path = public, extensions as $$
@@ -396,6 +401,7 @@ grant execute on function public.get_order(text), public.get_branch(text), publi
 grant execute on function public.my_orgs(), public.create_org(text, text), public.add_branch(text), public.rotate_display(uuid),
   public.update_org(text, text, text, int, text, text), public.add_order(uuid, text, text, text), public.set_status(uuid, text),
   public.recall(uuid), public.stats(uuid, int) to authenticated;
+grant execute on all functions in schema public to service_role;
 
 -- التحديث اللحظي للوحة الموظفين
 do $$ begin
