@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B2745">
+<meta name="robots" content="noindex">
+<title>وثبة PAGER · لوحة التحكم</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/wathba-mark.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<!-- الدخول -->
+<section id="auth" class="auth hide">
+  <div class="auth-card">
+    <img src="/wathba-logo-dark.svg" alt="وَثبة" class="auth-logo">
+    <h1>PAGER</h1>
+    <p class="muted">بيجر رقمي لمقهاك: جوال العميل يرن أول ما يجهز طلبه.</p>
+    <div class="seg" role="tablist">
+      <button id="tab-in" role="tab" aria-selected="true" type="button">دخول</button>
+      <button id="tab-up" role="tab" aria-selected="false" type="button">حساب جديد</button>
+    </div>
+    <form id="auth-form" novalidate>
+      <label class="field">البريد الإلكتروني<input id="a-email" class="input" type="email" autocomplete="email" required dir="ltr"></label>
+      <label class="field">كلمة السر<input id="a-pass" class="input" type="password" autocomplete="current-password" minlength="8" required dir="ltr"></label>
+      <p id="a-err" class="err" role="alert"></p>
+      <button id="a-go" class="btn dark lg block" type="submit">دخول</button>
+    </form>
+  </div>
+</section>
+
+<!-- إنشاء المحل -->
+<section id="onboard" class="auth hide">
+  <form id="ob-form" class="auth-card" novalidate>
+    <h1>أهلاً! خلّنا نجهّز محلك</h1>
+    <label class="field">اسم المحل<input id="ob-name" class="input" maxlength="80" required></label>
+    <label class="field">اسم الفرع<input id="ob-branch" class="input" maxlength="60" placeholder="الفرع الرئيسي"></label>
+    <p id="ob-err" class="err" role="alert"></p>
+    <button class="btn primary lg block" type="submit">ابدأ</button>
+  </form>
+</section>
+
+<!-- التطبيق -->
+<div id="shell" class="shell hide">
+  <nav class="side" aria-label="القائمة">
+    <div class="side-brand"><img src="/wathba-logo-light.svg" alt="وَثبة"><span>PAGER</span></div>
+    <div class="side-org"><span id="org-initial" class="side-av">·</span><div><b id="org-name">…</b><small id="branch-name">…</small></div></div>
+    <a href="#/orders" data-r="orders">الطلبات</a>
+    <a href="#/kitchen" data-r="kitchen">شاشة المطبخ</a>
+    <a href="#/analytics" data-r="analytics">التحليلات</a>
+    <a href="#/branches" data-r="branches">الفروع والأكواد</a>
+    <a href="#/settings" data-r="settings">الإعدادات</a>
+    <button id="logout" class="side-out" type="button">تسجيل خروج</button>
+  </nav>
+  <main id="main" class="main" tabindex="-1"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="/core.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

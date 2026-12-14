@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEEAE4">
+<meta name="robots" content="noindex">
+<title>تابع طلبك</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/o.css">
+<link rel="icon" href="/wathba-mark.svg">
+</head>
+<body>
+<div class="screen">
+  <header class="top"><span id="venue" class="venue">…</span></header>
+  <main class="view">
+    <form id="f" class="center grow" autocomplete="off" novalidate>
+      <h1 class="h1">وش رقم طلبك؟</h1>
+      <p class="muted" style="margin:0">تلقاه على الإيصال</p>
+      <label class="sr" for="n">رقم الطلب</label>
+      <input id="n" class="num pad-input" inputmode="numeric" pattern="[0-9]*" maxlength="6" required aria-describedby="e">
+      <p id="e" class="err" role="alert"></p>
+    </form>
+    <div class="foot">
+      <button id="go" form="f" class="btn primary lg block" type="submit">تابع طلبي</button>
+      <p class="muted small">بدون تطبيق. جوالك يرن أول ما يجهز.</p>
+    </div>
+  </main>
+  <img class="brand" src="/wathba-logo-dark.svg" alt="WATHBA">
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/core.js"></script>
+<script src="/b.js"></script>
+</body>
+</html>

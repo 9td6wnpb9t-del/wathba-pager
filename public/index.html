@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEEAE4">
+<title>وثبة PAGER · جوال عميلك يرن لما يجهز طلبه</title>
+<meta name="description" content="بيجر رقمي للمقاهي والمطاعم بدون تطبيق: العميل يمسح الكود وجواله يرن أول ما يجهز طلبه.">
+<link rel="icon" href="/wathba-mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+.lp{max-width:1100px;margin:0 auto;padding:20px 22px 60px}
+.nav{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 28px rgba(59,39,69,.08)}
+.nav img{height:28px}.nav b{font-size:12px;color:var(--orange-ink);letter-spacing:1px}.nav .sp{margin-inline-start:auto}
+.hero{padding:64px 0 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(44px,8vw,96px);font-weight:900;line-height:1.05}
+.hero p{font-size:19px;color:var(--ink2);max-width:520px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.ticks{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;color:var(--ink2);font-weight:600;font-size:15px}
+.phone{background:var(--orange);border-radius:44px;aspect-ratio:9/17;max-width:300px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 40px 90px -30px rgba(59,39,69,.5),inset 0 0 0 10px var(--egg)}
+.phone b{font-family:var(--f-head);font-size:40px;font-weight:900}.phone span.num{font-size:110px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
+.step{background:var(--egg);color:var(--on-egg);border-radius:26px;padding:24px}
+.step .num{font-size:56px;color:var(--orange)}.step h3{font-size:22px;margin:8px 0}.step p{color:var(--on-egg2);margin:0}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:36px}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="lp">
+  <nav class="nav"><img src="/wathba-logo-dark.svg" alt="وَثبة"><b>PAGER</b><span class="sp"></span><a class="btn ghost" href="/app">دخول</a><a class="btn dark" href="/app">ابدأ</a></nav>
+  <section class="hero">
+    <div>
+      <h1>جوال عميلك يكفي.</h1>
+      <p>بيجر رقمي لمقهاك ومطعمك. العميل يمسح الكود، وجواله يرن ويهتز أول ما يجهز طلبه. بدون تطبيق وبدون أجهزة بيجر.</p>
+      <div class="cta"><a class="btn primary lg" href="/app">ابدأ الحين</a><a class="btn ghost lg" href="/app?demo=1">جرّبها (تجريبي)</a></div>
+      <div class="ticks"><span>جاهز في دقيقتين</span><span>يشتغل على كل الجوالات</span><span>مربوط مع فودكس</span></div>
+    </div>
+    <div class="phone" aria-hidden="true"><b>جاهز!</b><span class="num">147</span><span style="font-weight:600">استلمه من الكاونتر</span></div>
+  </section>
+  <section class="steps">
+    <div class="step"><span class="num">1</span><h3>يمسح الكود</h3><p>العميل يمسح الكود عند الكاشير ويكتب رقم طلبه.</p></div>
+    <div class="step"><span class="num">2</span><h3>تضغط «جاهز»</h3><p>من لوحة الطلبات أو شاشة المطبخ، بضغطة وحدة.</p></div>
+    <div class="step"><span class="num">3</span><h3>جواله يرن</h3><p>يرن ويهتز، ويرد «جاي!» وتعرف إنه في الطريق.</p></div>
+  </section>
+</div>
+</body>
+</html>

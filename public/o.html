@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEEAE4">
+<meta name="robots" content="noindex">
+<title>طلبك</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/o.css">
+<link rel="icon" href="/wathba-mark.svg">
+</head>
+<body>
+<div id="app" class="screen">
+  <header class="top"><span id="venue" class="venue">…</span></header>
+
+  <main id="v-loading" class="view center"><span class="muted">لحظة…</span></main>
+
+  <main id="v-missing" class="view center hide">
+    <h1 class="h1">ما لقينا الطلب</h1>
+    <p class="muted">الرابط قديم أو غير صحيح. اسأل الكاشير.</p>
+  </main>
+
+  <main id="v-wait" class="view hide">
+    <div class="center grow">
+      <span class="muted lbl">رقم طلبك</span>
+      <span id="w-num" class="num big" aria-live="off"></span>
+      <span class="state" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span>يتحضّر</span>
+      <span id="w-since" class="muted small"></span>
+    </div>
+    <div class="foot">
+      <button id="btn-arm" class="btn primary lg block" type="button">فعّل التنبيه</button>
+      <div id="armed" class="armed hide" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+        بننبهك أول ما يجهز
+      </div>
+      <p id="arm-hint" class="muted small">خلّ الصفحة مفتوحة لين يجهز طلبك</p>
+      <button id="btn-push" class="link hide" type="button">نبّهني حتى لو قفلت الجوال</button>
+    </div>
+  </main>
+
+  <main id="v-ready" class="view hide" role="alert">
+    <div class="center grow">
+      <h1 class="h1 xl">جاهز!</h1>
+      <span id="r-num" class="num big beat"></span>
+      <span class="pick">استلمه من الكاونتر</span>
+    </div>
+    <div class="foot">
+      <button id="btn-coming" class="btn dark lg block" type="button">جاي!</button>
+      <p id="coming-hint" class="small">نبلّغ الكاشير إنك في الطريق</p>
+      <button id="btn-mute" class="link" type="button">أوقف الصوت</button>
+    </div>
+  </main>
+
+  <main id="v-rate" class="view hide">
+    <div class="center grow">
+      <h1 class="h1">بالعافية!</h1>
+      <p class="q">وش رأيك بطلبك اليوم؟</p>
+      <div id="stars" class="stars" role="radiogroup" aria-label="تقييمك من 5" dir="ltr"></div>
+      <p id="rate-msg" class="ok-msg hide" role="status">يسعدنا! ساعدنا بتقييم في قوقل</p>
+      <label id="rate-note-wrap" class="field note hide">وش اللي نقدر نحسّنه؟
+        <textarea id="rate-note" class="input" maxlength="500" rows="3"></textarea>
+      </label>
+    </div>
+    <div class="foot">
+      <a id="btn-google" class="btn primary lg block hide" target="_blank" rel="noopener">قيّمنا في قوقل ماب</a>
+      <button id="btn-send" class="btn dark lg block hide" type="button">أرسل للمحل</button>
+      <p id="rate-tip" class="muted small">اضغط على النجوم</p>
+    </div>
+  </main>
+
+  <main id="v-done" class="view center hide">
+    <h1 class="h1">شكراً لك</h1>
+    <p class="muted">نشوفك قريب</p>
+  </main>
+
+  <main id="v-cancel" class="view center hide">
+    <h1 class="h1">انلغى الطلب</h1>
+    <p class="muted">لو فيه خطأ، كلّم الكاشير.</p>
+  </main>
+
+  <img class="brand" src="/wathba-logo-dark.svg" alt="WATHBA">
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="/core.js"></script>
+<script src="/o.js"></script>
+</body>
+</html>

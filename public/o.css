@@ -1,0 +1,36 @@
+.screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(24px + var(--safe-t)) 24px calc(22px + var(--safe-b));max-width:480px;margin:0 auto}
+.top{min-height:28px}
+.venue{font-family:var(--f-head);font-weight:700;color:var(--ink2)}
+.view{flex:1;width:100%;display:flex;flex-direction:column}
+.view.center,.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.grow{flex:1}
+.lbl{font-size:16px}
+.big{font-size:clamp(96px,36vw,150px)}
+.h1{font-size:39px;font-weight:900}
+.h1.xl{font-size:48px}
+.state{margin-top:14px;display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:700;font-size:20px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--orange);animation:pl 1.4s ease-in-out infinite}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.25}}
+.small{font-size:14px;margin:10px 0 0}
+.foot{width:100%;display:flex;flex-direction:column;align-items:center}
+.armed{width:100%;min-height:56px;border-radius:var(--r-pill);background:var(--ok-bg);color:var(--ok);font-weight:600;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px}
+.armed svg{width:20px;height:20px}
+.link{background:none;border:0;min-height:44px;padding:0 8px;margin-top:4px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:inherit}
+.brand{height:18px;margin-top:16px;opacity:.6}
+/* حالة جاهز: الشاشة كلها بلون المحل */
+body.is-ready{background:var(--accent,var(--orange))}
+body.is-ready .venue{color:var(--ink)}
+body.is-ready .brand{opacity:.7}
+.pick{margin-top:12px;font-size:18px;font-weight:600}
+.beat{animation:bt 1.2s ease-in-out infinite}
+@keyframes bt{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+/* التقييم */
+.q{font-size:18px;color:var(--ink2);margin:0}
+.stars{display:flex;gap:4px;margin-top:14px}
+.stars button{width:56px;height:56px;border:0;background:none;padding:0;color:var(--line)}
+.stars button[aria-checked=true]{color:var(--orange)}
+.stars svg{width:44px;height:44px}
+.ok-msg{color:var(--ok);margin:10px 0 0}
+.note{width:100%;margin-top:12px;font-weight:500;font-size:16px;color:var(--ink2)}
+.pad-input{margin-top:18px;width:100%;max-width:300px;text-align:center;font-size:72px;min-height:110px;border:0;border-bottom:3px solid var(--line);background:transparent;border-radius:0;padding:0}
+.pad-input:focus{outline:none;border-bottom-color:var(--egg)}

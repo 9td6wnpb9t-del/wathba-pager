@@ -1,0 +1,364 @@
+/* لوحة التحكم: الدخول، الطلبات، المطبخ، التحليلات، الفروع، الإعدادات */
+(async function () {
+  "use strict";
+  const { $, $$, esc } = WP;
+  const api = await WP.init();
+  const S = { me: null, branch: null, orders: [], unsub: null, conn: "pending", soundOn: localStorage.getItem("wp_sound") === "1", prevAlerts: {}, pollT: null, view: null, nameMode: false };
+  const ICON = {
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
+    full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  };
+  const ALERT = { sent: "انرسل", delivered: "وصل", seen: "شافه", coming: "جاي!" };
+
+  // ================= الدخول =================
+  let signUpMode = false;
+  const setTab = up => { signUpMode = up; $("#tab-in").setAttribute("aria-selected", String(!up)); $("#tab-up").setAttribute("aria-selected", String(up)); $("#a-go").textContent = up ? "أنشئ الحساب" : "دخول"; $("#a-pass").autocomplete = up ? "new-password" : "current-password"; $("#a-err").textContent = ""; };
+  $("#tab-in").onclick = () => setTab(false); $("#tab-up").onclick = () => setTab(true);
+  $("#auth-form").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("#a-email").value.trim(), pass = $("#a-pass").value;
+    if (!/^\S+@\S+\.\S+$/.test(email)) { $("#a-err").textContent = "اكتب بريد صحيح"; return; }
+    if (pass.length < 8) { $("#a-err").textContent = "كلمة السر 8 أحرف على الأقل"; return; }
+    $("#a-go").disabled = true; $("#a-err").textContent = "";
+    try { signUpMode ? await api.signUp(email, pass) : await api.signIn(email, pass); await boot(); }
+    catch (er) { $("#a-err").textContent = String(er.message) === "confirm_email" ? "افتح بريدك وأكّد الحساب، بعدها سجّل دخول" : WP.errText(er); }
+    $("#a-go").disabled = false;
+  };
+  $("#ob-form").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("#ob-name").value.trim(); if (!name) { $("#ob-err").textContent = "اكتب اسم المحل"; return; }
+    try { await api.createOrg(name, $("#ob-branch").value.trim()); await boot(); } catch (er) { $("#ob-err").textContent = WP.errText(er); }
+  };
+  $("#logout").onclick = async () => { await api.signOut(); location.hash = ""; location.reload(); };
+
+  const screen = id => ["auth", "onboard", "shell"].forEach(s => $("#" + s).classList.toggle("hide", s !== id));
+
+  async function boot() {
+    const ses = await api.session();
+    if (!ses) { screen("auth"); return; }
+    const me = await api.myOrg();
+    if (!me) { screen("onboard"); $("#ob-name").focus(); return; }
+    S.me = me;
+    const saved = localStorage.getItem("wp_branch");
+    S.branch = me.branches.find(b => b.id === saved) || me.branches[0];
+    $("#org-name").textContent = me.org.name; $("#org-initial").textContent = me.org.name.trim().charAt(0);
+    $("#branch-name").textContent = S.branch.name;
+    screen("shell");
+    connect();
+    route();
+  }
+
+  // ================= البيانات اللحظية =================
+  let reloadT = null;
+  function connect() {
+    if (S.unsub) S.unsub();
+    S.unsub = api.subscribe(S.branch.id, st => {
+      if (st === "change") { clearTimeout(reloadT); reloadT = setTimeout(load, 150); }
+      else { S.conn = st; paintConn(); if (st === "online") load(); }
+    });
+    clearInterval(S.pollT); S.pollT = setInterval(load, S.conn === "online" ? 15000 : 5000);
+    load();
+  }
+  async function load() {
+    try {
+      const list = await api.orders(S.branch.id);
+      // صوت لما العميل يقول «جاي» أو يوصل طلب جديد من فودكس
+      if (S.soundOn && S.orders.length) {
+        list.forEach(o => {
+          const p = S.prevAlerts[o.id];
+          if (o.alert === "coming" && p !== "coming") { WP.sound.beep("chime"); }
+          if (p === undefined && o.source === "foodics") WP.sound.beep("soft");
+        });
+      }
+      S.prevAlerts = {}; list.forEach(o => { S.prevAlerts[o.id] = o.alert; });
+      S.orders = list;
+      if (S.conn !== "online" && WP.mode === "live") { S.conn = "online"; paintConn(); }
+      paint();
+    } catch (e) { S.conn = "offline"; paintConn(); }
+  }
+  setInterval(() => paint(true), 30000); // تحديث مدة الانتظار
+  function paintConn() { $$(".conn-dot").forEach(d => d.classList.toggle("off", S.conn === "offline")); $$(".conn-txt").forEach(t => t.textContent = S.conn === "offline" ? "انقطع الاتصال… نحاول نرجع" : "متصل"); }
+
+  const isLate = o => o.status === "waiting" ? WP.mins(o.created_at) >= 7 : (o.status === "ready" && o.alert !== "coming" && WP.mins(o.ready_at) >= 5);
+  const numCls = o => (WP.label(o).length > 4 ? "num n txt" : "num n");
+
+  // ================= التوجيه =================
+  window.addEventListener("hashchange", route);
+  function route() {
+    if (!S.me) return;
+    const r = (location.hash.match(/^#\/(\w+)/) || [])[1] || "orders";
+    S.view = r;
+    $$(".side a").forEach(a => { if (a.dataset.r === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    ({ orders: vOrders, kitchen: vKitchen, analytics: vAnalytics, branches: vBranches, settings: vSettings }[r] || vOrders)();
+  }
+  function paint(soft) { if (S.view === "orders") paintOrders(); else if (S.view === "kitchen") paintKitchen(); }
+
+  // ================= الطلبات =================
+  function vOrders() {
+    $("#main").innerHTML = `
+      <div class="head">
+        <div><h1>الطلبات</h1><span class="sub"><span class="dot conn-dot"></span><span class="conn-txt">متصل</span>${S.me.branches.length > 1 ? " · " + branchSelect() : ""}</span></div>
+        <div class="tools">
+          <button id="snd" class="btn" type="button" aria-pressed="${S.soundOn}">${ICON.vol}نبّهني بصوت</button>
+          <a class="btn ghost" href="#/kitchen">شاشة المطبخ</a>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <form id="add" class="addbar" autocomplete="off" novalidate>
+        <label class="sr" for="add-in">رقم الطلب</label>
+        <input id="add-in" inputmode="numeric" maxlength="12" placeholder="اكتب رقم الطلب" aria-describedby="add-err">
+        <button id="add-auto" class="btn" type="button">رقم تلقائي</button>
+        <button id="add-name" class="btn" type="button" aria-pressed="false">طلب باسم</button>
+        <button class="btn primary lg" type="submit">+ أضف</button>
+      </form>
+      <p id="add-err" class="err" role="alert" style="margin:-8px 8px 0"></p>
+      <div class="cols">
+        <section class="col prep" aria-label="قيد التحضير"><div class="col-h"><h2>قيد التحضير</h2><span id="c-prep" class="num">0</span></div><div id="l-prep"></div></section>
+        <section class="col ready" aria-label="جاهز"><div class="col-h"><h2>جاهز</h2><span id="c-ready" class="num">0</span></div><div id="l-ready"></div><div id="l-picked" class="picked-list"></div></section>
+      </div>`;
+    paintConn();
+    $("#snd").onclick = () => { S.soundOn = !S.soundOn; localStorage.setItem("wp_sound", S.soundOn ? "1" : "0"); $("#snd").setAttribute("aria-pressed", String(S.soundOn)); if (S.soundOn) { WP.sound.unlock(); WP.sound.beep("soft"); } };
+    bindBranchSelect();
+    const inp = $("#add-in");
+    $("#add-name").onclick = () => {
+      S.nameMode = !S.nameMode; $("#add-name").setAttribute("aria-pressed", String(S.nameMode));
+      inp.placeholder = S.nameMode ? "اكتب اسم العميل" : "اكتب رقم الطلب"; inp.inputMode = S.nameMode ? "text" : "numeric"; inp.maxLength = S.nameMode ? 40 : 12; inp.focus();
+    };
+    $("#add-auto").onclick = () => addOrder("", "");
+    $("#add").onsubmit = e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { $("#add-err").textContent = S.nameMode ? "اكتب الاسم" : "اكتب الرقم أو اضغط «رقم تلقائي»"; inp.focus(); return; } S.nameMode ? addOrder("", v) : addOrder(v.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), ""); };
+    inp.oninput = () => { $("#add-err").textContent = ""; };
+    inp.focus();
+    paintOrders();
+  }
+  async function addOrder(num, name) {
+    $("#add-err").textContent = "";
+    try {
+      const o = await api.addOrder(S.branch.id, num, name);
+      $("#add-in").value = "";
+      WP.toast("أُضيف الطلب " + WP.label(o), "تراجع", () => setStatus(o.id, "cancelled", true));
+      load();
+    } catch (e) { $("#add-err").textContent = WP.errText(e); }
+    $("#add-in").focus();
+  }
+  function paintOrders() {
+    if (!$("#l-prep")) return;
+    const prep = S.orders.filter(o => o.status === "waiting");
+    const ready = S.orders.filter(o => o.status === "ready").sort((a, b) => a.ready_at < b.ready_at ? 1 : -1);
+    const picked = S.orders.filter(o => o.status === "picked" && Date.now() - new Date(o.picked_at) < 3600e3).sort((a, b) => a.picked_at < b.picked_at ? 1 : -1);
+    const today = S.orders.filter(o => o.status === "picked" && new Date(o.picked_at).toDateString() === new Date().toDateString());
+    const preps = S.orders.filter(o => o.ready_at && new Date(o.created_at).toDateString() === new Date().toDateString()).map(o => (new Date(o.ready_at) - new Date(o.created_at)) / 1000);
+    $("#kpis").innerHTML = [
+      ["بالانتظار", prep.length, ""], ["جاهز", ready.length, "ok"], ["استلموا اليوم", today.length, ""],
+      ["متوسط التحضير", preps.length ? WP.mmss(preps.reduce((a, b) => a + b, 0) / preps.length) : "—", ""]
+    ].map(([l, v, c]) => `<div class="kpi ${c}"><span>${l}</span><b class="num">${v}</b></div>`).join("");
+    $("#c-prep").textContent = prep.length; $("#c-ready").textContent = ready.length;
+    $("#l-prep").innerHTML = prep.length ? prep.map(o => `
+      <div class="ord${isLate(o) ? " late" : ""}">
+        <span class="${numCls(o)}">${esc(WP.label(o))}</span>
+        <div class="meta"><span class="w">${WP.ago(o.created_at)}${isLate(o) ? " · أطول من المعتاد" : ""}</span><small>${o.source === "foodics" ? "فودكس" : o.source === "auto" ? "رقم تلقائي" : "يدوي"}</small></div>
+        <div class="acts">
+          <button class="icon-btn" type="button" data-cancel="${o.id}" aria-label="إلغاء الطلب ${esc(WP.label(o))}">${ICON.x}</button>
+          <button class="btn primary lg" type="button" data-ready="${o.id}">جاهز</button>
+        </div>
+      </div>`).join("") : `<p class="empty">اكتب رقم الطلب واضغط «أضف».</p>`;
+    $("#l-ready").innerHTML = ready.length ? ready.map(o => {
+      const late = isLate(o);
+      const chip = late ? `<span class="chip late">ما وصله · نادِه</span>` : `<span class="chip ${o.alert || "sent"}">${ALERT[o.alert] || "انرسل"}</span>`;
+      return `<div class="ord${late ? " late" : ""}">
+        <span class="${numCls(o)}">${esc(WP.label(o))}</span>
+        <div class="meta">${chip}<small>جاهز من ${WP.ago(o.ready_at)} · نداء ${o.calls}</small></div>
+        <div class="acts">
+          <button class="icon-btn" type="button" data-recall="${o.id}" aria-label="نادِ ${esc(WP.label(o))} مرة ثانية">${ICON.bell}</button>
+          <button class="btn ok" type="button" data-picked="${o.id}">استلم</button>
+        </div></div>`;
+    }).join("") : `<p class="empty">اضغط «جاهز» على الطلب، ويرن جوال العميل.</p>`;
+    $("#l-picked").innerHTML = picked.length ? `<small class="muted" style="width:100%">استلموا قبل شوي:</small>` + picked.slice(0, 12).map(o => `<span>${esc(WP.label(o))}</span>`).join("") : "";
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-ready],[data-picked],[data-recall],[data-cancel]"); if (!b) return;
+    if (b.dataset.ready) setStatus(b.dataset.ready, "ready");
+    else if (b.dataset.picked) setStatus(b.dataset.picked, "picked");
+    else if (b.dataset.cancel) setStatus(b.dataset.cancel, "cancelled");
+    else if (b.dataset.recall) recall(b.dataset.recall);
+  });
+  async function setStatus(id, st, silent) {
+    const o = S.orders.find(x => x.id === id); const lbl = o ? WP.label(o) : "";
+    try {
+      // تحديث فوري في الشاشة قبل رد الخادم
+      if (o) { o.status = st; if (st === "ready") { o.ready_at = new Date().toISOString(); o.alert = "sent"; o.calls++; } if (st === "picked") o.picked_at = new Date().toISOString(); paint(); }
+      await api.setStatus(id, st);
+      if (st === "ready") { api.notify(id); WP.toast(lbl + " جاهز · انرسل التنبيه", "تراجع", () => setStatus(id, "waiting", true)); }
+      else if (st === "picked") WP.toast(lbl + " استلم طلبه", "تراجع", () => setStatus(id, "unpick", true));
+      else if (st === "cancelled" && !silent) WP.toast("انلغى الطلب " + lbl, "تراجع", () => setStatus(id, "waiting", true));
+    } catch (e) { WP.toast(WP.errText(e)); }
+    load();
+  }
+  async function recall(id) {
+    const o = S.orders.find(x => x.id === id);
+    try { await api.recall(id); api.notify(id); WP.toast("نادينا " + (o ? WP.label(o) : "") + " مرة ثانية"); }
+    catch (e) { WP.toast(WP.errText(e)); }
+    load();
+  }
+
+  function branchSelect() { return `<label class="sr" for="br">الفرع</label><select id="br" class="input" style="min-height:36px;width:auto;padding:0 10px">${S.me.branches.map(b => `<option value="${b.id}"${b.id === S.branch.id ? " selected" : ""}>${esc(b.name)}</option>`).join("")}</select>`; }
+  function bindBranchSelect() { const s = $("#br"); if (!s) return; s.onchange = () => { S.branch = S.me.branches.find(b => b.id === s.value); localStorage.setItem("wp_branch", S.branch.id); $("#branch-name").textContent = S.branch.name; S.orders = []; connect(); route(); }; }
+
+  // ================= شاشة المطبخ =================
+  function vKitchen() {
+    $("#main").innerHTML = `
+      <div class="kitchen">
+        <header class="k-head">
+          <a class="icon-btn" href="#/orders" aria-label="رجوع للطلبات">${ICON.back}</a>
+          <div><h1>شاشة المطبخ</h1><small>${esc(S.me.org.name)} · ${esc(S.branch.name)}</small></div>
+          <div class="tools">
+            <span class="chip" style="background:rgba(238,234,228,.12);color:var(--on-egg)"><span class="dot conn-dot"></span><span class="conn-txt">متصل</span></span>
+            <button id="k-snd" class="btn primary" type="button" aria-pressed="${S.soundOn}">${ICON.vol}صوت الطلبات الجديدة</button>
+            <button id="k-full" class="icon-btn" type="button" aria-label="ملء الشاشة">${ICON.full}</button>
+          </div>
+        </header>
+        <div class="k-body">
+          <section class="k-prep"><div class="col-h"><h2 style="font-size:26px">قيد التحضير</h2><span id="kc-prep" class="num">0</span></div><p class="muted" style="margin:0">اضغط على الطلب أول ما يجهز، ويرن جوال العميل</p><div id="k-grid" class="k-grid"></div></section>
+          <section class="k-ready"><div class="col-h"><h2 style="font-size:26px;color:var(--ok)">جاهز</h2><span id="kc-ready" class="num" style="color:var(--ok)">0</span></div><div id="k-ready"></div></section>
+        </div>
+      </div>`;
+    paintConn();
+    $("#k-snd").onclick = () => { S.soundOn = !S.soundOn; localStorage.setItem("wp_sound", S.soundOn ? "1" : "0"); $("#k-snd").setAttribute("aria-pressed", String(S.soundOn)); if (S.soundOn) { WP.sound.unlock(); WP.sound.beep("soft"); } };
+    $("#k-full").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+    WP.keepAwake();
+    paintKitchen();
+  }
+  function paintKitchen() {
+    if (!$("#k-grid")) return;
+    const prep = S.orders.filter(o => o.status === "waiting");
+    const ready = S.orders.filter(o => o.status === "ready").sort((a, b) => a.ready_at < b.ready_at ? 1 : -1);
+    $("#kc-prep").textContent = prep.length; $("#kc-ready").textContent = ready.length;
+    $("#k-grid").innerHTML = prep.length ? prep.map(o => `
+      <button class="tile${isLate(o) ? " late" : ""}" type="button" data-ready="${o.id}" aria-label="الطلب ${esc(WP.label(o))} جاهز">
+        <span class="top"><span class="chip${isLate(o) ? " late" : ""}">${WP.ago(o.created_at)}</span><small>${o.source === "foodics" ? "فودكس" : "يدوي"}</small></span>
+        <span class="${numCls(o)}">${esc(WP.label(o))}</span>
+        <span class="go">${ICON.check}جاهز</span>
+      </button>`).join("") : `<p class="empty" style="grid-column:1/-1">الطلبات الجديدة تطلع هنا.</p>`;
+    $("#k-ready").innerHTML = ready.length ? ready.map(o => `
+      <div class="ord${isLate(o) ? " late" : ""}">
+        <span class="${numCls(o)}">${esc(WP.label(o))}</span>
+        <div class="meta">${isLate(o) ? `<span class="chip late">لم يحضر · ${WP.ago(o.ready_at)}</span>` : `<span class="chip ${o.alert || "sent"}">${ALERT[o.alert] || "انرسل"}</span>`}<small>نداء ${o.calls}</small></div>
+        <div class="acts"><button class="icon-btn" type="button" data-recall="${o.id}" aria-label="نادِ ${esc(WP.label(o))} مرة ثانية">${ICON.bell}</button><button class="btn ok" type="button" data-picked="${o.id}">تسلّم</button></div>
+      </div>`).join("") : `<p class="empty">اضغط «جاهز» على الطلب، ويرن جوال العميل.</p>`;
+  }
+
+  // ================= التحليلات =================
+  async function vAnalytics(days) {
+    days = days || +(sessionStorage.getItem("wp_days") || 30);
+    $("#main").innerHTML = `<div class="head"><h1>التحليلات</h1><div class="tools">${branchSelectWrap()}<div class="seg" style="min-width:260px">${[1, 7, 30].map(d => `<button type="button" data-days="${d}" aria-selected="${d === days}">${d === 1 ? "اليوم" : d + " يوم"}</button>`).join("")}</div></div></div><p class="muted">لحظة…</p>`;
+    bindBranchSelect();
+    $$("[data-days]").forEach(b => b.onclick = () => { sessionStorage.setItem("wp_days", b.dataset.days); vAnalytics(+b.dataset.days); });
+    let s; try { s = await api.stats(S.branch.id, days); } catch (e) { $("#main p.muted").textContent = WP.errText(e); return; }
+    const f = s.funnel || {}; const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+    const daily = (s.daily || []); const max = Math.max(1, ...daily.map(d => d.n));
+    const heatMap = {}; (s.heat || []).forEach(h => { const k = h.dow + "-" + Math.floor(h.h / 2); heatMap[k] = (heatMap[k] || 0) + h.n; });
+    const hmax = Math.max(1, ...Object.values(heatMap));
+    const dn = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+    const hrs = ["12ص", "2", "4", "6", "8", "10", "12م", "2", "4", "6", "8", "10"];
+    $("#main").innerHTML = $("#main").innerHTML.replace('<p class="muted">لحظة…</p>', "") + `
+      <div class="kpis6">
+        ${[["الطلبات", s.orders], ["متوسط التحضير", WP.mmss(s.avg_prep) + " د"], ["الاستلام بعد التنبيه", WP.mmss(s.avg_pickup) + " د"], ["ما استلموا", s.not_picked]]
+          .map(([l, v]) => `<div class="kpi"><span>${l}</span><b class="num" style="font-size:28px">${esc(v)}</b></div>`).join("")}
+      </div>
+      <div class="grid3">
+        <section class="card span2"><h2 style="font-size:16px;margin-bottom:12px">الطلبات يومياً</h2>
+          ${daily.length ? `<div class="bars">${daily.map(d => `<span style="height:${Math.round(d.n / max * 100)}%" title="${d.d}: ${d.n}"></span>`).join("")}</div>` : `<p class="empty">ما فيه طلبات في هذي الفترة</p>`}</section>
+        <section class="card"><h2 style="font-size:16px;margin-bottom:12px">رحلة التنبيه</h2><div style="display:flex;flex-direction:column;gap:12px">
+          ${[["انرسل", f.sent, "#6E6273"], ["وصل", f.delivered, "#2F5E9E"], ["شافه", f.seen, "#C99A00"], ["رد «جاي!»", f.coming, "#256B42"]]
+            .map(([l, v, c]) => `<div class="fun"><div class="row"><span>${l}</span><span class="muted">${pct(v, f.sent)}٪ · ${v || 0}</span></div><div class="track"><div class="fill" style="width:${pct(v, f.sent)}%;background:${c}"></div></div></div>`).join("")}
+        </div></section>
+      </div>
+      <div class="grid3">
+        <section class="card span2"><h2 style="font-size:16px;margin-bottom:12px">ساعات الذروة</h2>
+          <div class="heat"><span></span>${hrs.map(h => `<span style="text-align:center">${h}</span>`).join("")}
+          ${dn.map((d, i) => `<span>${d}</span>` + hrs.map((_, j) => { const v = heatMap[i + "-" + j] || 0; return `<i title="${v}" style="background:${v ? "rgba(255,100,32," + (0.15 + 0.85 * v / hmax).toFixed(2) + ")" : "var(--chip)"}"></i>`; }).join("")).join("")}</div></section>
+        <section class="card"><h2 style="font-size:16px;margin-bottom:12px">التقييمات</h2>
+          ${s.rating_n ? `<div style="display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:44px">${s.rating_avg}</b><span class="muted">من ${s.rating_n} تقييم</span></div>` : `<p class="muted">ما فيه تقييمات بعد</p>`}
+        </section>
+      </div>`;
+    bindBranchSelect();
+    $$("[data-days]").forEach(b => b.onclick = () => { sessionStorage.setItem("wp_days", b.dataset.days); vAnalytics(+b.dataset.days); });
+  }
+  const branchSelectWrap = () => S.me.branches.length > 1 ? branchSelect() : "";
+
+  // ================= الفروع والأكواد =================
+  function vBranches() {
+    const b = S.branch, origin = location.origin;
+    const custUrl = origin + "/b/" + b.code, dispUrl = origin + "/d/" + b.display_token, kitUrl = origin + "/app#/kitchen";
+    const canEdit = S.me.role !== "staff";
+    $("#main").innerHTML = `
+      <div class="head"><h1>الفروع والأكواد</h1><div class="tools">${branchSelectWrap()}${canEdit ? `<button id="nb" class="btn" type="button">+ فرع جديد</button>` : ""}</div></div>
+      <section class="card branch">
+        <div class="links">
+          <h2 style="font-size:20px">${esc(b.name)}</h2>
+          <p class="muted" style="margin:0">اطبع الكود وحطه عند الكاشير. العميل يمسحه ويكتب رقم طلبه، وجواله يرن أول ما يجهز.</p>
+          <div style="display:flex;align-items:center;gap:10px"><span class="muted">كود الفرع</span><span class="num code-big" dir="ltr">${esc(b.code)}</span></div>
+          <div class="linkrow"><b>رابط العميل</b><code>${esc(custUrl)}</code><button class="btn" type="button" data-copy="${esc(custUrl)}">نسخ</button></div>
+          <div class="linkrow"><b>شاشة الانتظار (تلفزيون)</b><code>${esc(dispUrl)}</code><button class="btn" type="button" data-copy="${esc(dispUrl)}">نسخ</button><a class="btn" href="${esc(dispUrl)}" target="_blank" rel="noopener">افتح</a>${canEdit ? `<button id="rot" class="btn ghost" type="button">غيّر الرابط</button>` : ""}</div>
+          <div class="linkrow"><b>شاشة المطبخ (آيباد)</b><code>${esc(kitUrl)}</code><button class="btn" type="button" data-copy="${esc(kitUrl)}">نسخ</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="print" class="btn dark lg" type="button">اطبع الستاند</button></div>
+        </div>
+        <div id="qr" class="qr" aria-label="رمز QR لكود الفرع" role="img"></div>
+      </section>
+      <div class="print-stand"><p>${esc(S.me.org.name)}</p><h1>امسح الكود<br>ويرن جوالك</h1><p>أول ما يجهز طلبك. بدون تطبيق.</p><div id="qr2" class="qr"></div><p dir="ltr" style="font-size:28px;color:#FF6420;font-weight:900">${esc(b.code)}</p></div>`;
+    drawQR("#qr", custUrl); drawQR("#qr2", custUrl);
+    bindBranchSelect();
+    $$("[data-copy]").forEach(x => x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.copy); WP.toast("انسخ الرابط"); } catch (e) { WP.toast("ما قدرنا ننسخ، انسخه يدوياً"); } });
+    $("#print").onclick = () => window.print();
+    if ($("#rot")) $("#rot").onclick = async () => {
+      if (!confirm("الرابط القديم بيوقف، ولازم تفتح الجديد على التلفزيون. متأكد؟")) return;
+      try { const t = await api.rotateDisplay(b.id); b.display_token = t; vBranches(); WP.toast("تغيّر رابط الشاشة"); } catch (e) { WP.toast(WP.errText(e)); }
+    };
+    if ($("#nb")) $("#nb").onclick = async () => {
+      const n = prompt("اسم الفرع الجديد"); if (!n || !n.trim()) return;
+      try { await api.addBranch(n.trim()); S.me = await api.myOrg(); WP.toast("انضاف الفرع"); vBranches(); } catch (e) { WP.toast(WP.errText(e)); }
+    };
+  }
+  function drawQR(sel, text) {
+    const el = $(sel); if (!el) return;
+    if (typeof window.qrcode !== "function") { el.innerHTML = `<span class="muted" style="text-align:center;font-size:13px">ما قدرنا نرسم الكود الحين. استخدم الرابط.</span>`; return; }
+    const q = window.qrcode(0, "M"); q.addData(text); q.make();
+    el.innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+  }
+
+  // ================= الإعدادات =================
+  function vSettings() {
+    const o = S.me.org, canEdit = S.me.role !== "staff";
+    const colors = ["#FF6420", "#F2B33D", "#9FD6B2", "#A9CCF5", "#E9B8D0", "#EEEAE4"];
+    $("#main").innerHTML = `
+      <div class="head"><h1>الإعدادات</h1></div>
+      <form id="st" class="form card" novalidate>
+        <label class="field">اسم المحل<input id="s-name" class="input" maxlength="80" value="${esc(o.name)}"></label>
+        <div class="field">لون صفحة «طلبك جاهز»<span class="hint">الكتابة على هذا اللون تكون غامقة، فاخترنا ألوان فاتحة تنقرى بوضوح</span>
+          <div class="swatches" role="group" aria-label="اللون">${colors.map(c => `<button type="button" data-color="${c}" aria-pressed="${c.toLowerCase() === (o.color || "").toLowerCase()}" style="background:${c}" aria-label="${c}"></button>`).join("")}</div></div>
+        <label class="field">رابط محلك في قوقل ماب<span class="hint">اللي يعطي تقييم عالي نوديه يقيّمك هناك</span><input id="s-google" class="input" dir="ltr" type="url" placeholder="https://g.page/r/..." value="${esc(o.google_url || "")}"></label>
+        <label class="field">نحوّل لقوقل من تقييم<select id="s-min" class="input">${[5, 4, 3].map(n => `<option value="${n}"${o.rate_min === n ? " selected" : ""}>${n} نجوم وفوق</option>`).join("")}</select></label>
+        <label class="field">عنوان التنبيه<span class="hint">اتركه فاضي لنصنا. تقدر تستخدم {number} و{venue}</span><input id="s-title" class="input" maxlength="60" placeholder="طلبك جاهز!" value="${esc(o.alert_title || "")}"></label>
+        <label class="field">نص التنبيه<input id="s-body" class="input" maxlength="140" placeholder="طلب رقم {number} جاهز، تفضّل استلمه من الكاونتر" value="${esc(o.alert_body || "")}"></label>
+        <p id="s-err" class="err" role="alert"></p>
+        <button class="btn dark lg" type="submit" ${canEdit ? "" : "disabled"}>حفظ التغييرات</button>
+      </form>
+      <p class="muted small">${esc(S.me.email || "")}</p>`;
+    let color = o.color;
+    $$("[data-color]").forEach(b => b.onclick = () => { color = b.dataset.color; $$("[data-color]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
+    $("#st").onsubmit = async e => {
+      e.preventDefault();
+      const g = $("#s-google").value.trim();
+      if (g && !/^https:\/\//.test(g)) { $("#s-err").textContent = "الرابط لازم يبدأ بـ https://"; return; }
+      const f = { name: $("#s-name").value.trim(), color, google_url: g, rate_min: +$("#s-min").value, alert_title: $("#s-title").value.trim(), alert_body: $("#s-body").value.trim() };
+      try { await api.updateOrg(f); S.me = await api.myOrg(); $("#org-name").textContent = S.me.org.name; WP.toast("انحفظت الإعدادات"); $("#s-err").textContent = ""; }
+      catch (er) { $("#s-err").textContent = WP.errText(er); }
+    };
+  }
+
+  api.onAuth(ses => { if (!ses && S.me) location.reload(); });
+  boot().catch(() => screen("auth"));
+})();
