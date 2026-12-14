@@ -30,6 +30,10 @@
       "destination": "/tasaq-home"
     },
     {
+      "source": "/",
+      "destination": "/pager-home"
+    },
+    {
       "source": "/o/:token",
       "destination": "/o"
     },
