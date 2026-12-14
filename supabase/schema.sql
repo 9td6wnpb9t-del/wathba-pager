@@ -361,11 +361,29 @@ language sql stable security definer set search_path = public as $$
   from public.branches b join public.orgs g on g.id = b.org_id where b.display_token = p_token
 $$;
 
+-- شاشة العميل (آيباد عند الكاشير): تعرض كود آخر طلب انضاف ولم يُمسح بعد
+create or replace function public.get_counter(p_token text) returns json
+language sql stable security definer set search_path = public as $$
+  select json_build_object(
+    'org', g.name, 'branch', b.name, 'color', g.color,
+    'order', (select case when not x.claimed and x.status in ('waiting','ready') then
+                json_build_object('label', coalesce(x.number, x.name), 'token', x.token, 'created_at', x.created_at) end
+              from (select * from public.orders o where o.branch_id = b.id and o.created_at > now() - interval '5 minutes'
+                    order by o.created_at desc limit 1) x))
+  from public.branches b join public.orgs g on g.id = b.org_id where b.display_token = p_token
+$$;
+
+-- لما العميل يفتح صفحة طلبه نعلّم الطلب إنه انمسح (عشان شاشة العميل تنتقل للطلب اللي بعده)
+create or replace function public.open_order(p_token text) returns void
+language sql security definer set search_path = public as $$
+  update public.orders set claimed = true where token = p_token and not claimed
+$$;
+
 -- من يقدر يشغّل الدوال
 revoke execute on all functions in schema public from public, anon;
 grant execute on function public.get_order(text), public.get_branch(text), public.claim_order(text, text),
   public.ack(text, text), public.rate_order(text, int, text), public.save_push(text, text, text, text),
-  public.get_display(text) to anon, authenticated;
+  public.get_display(text), public.get_counter(text), public.open_order(text) to anon, authenticated;
 grant execute on function public.my_orgs(), public.create_org(text, text), public.add_branch(text), public.rotate_display(uuid),
   public.update_org(text, text, text, int, text, text), public.add_order(uuid, text, text, text), public.set_status(uuid, text),
   public.recall(uuid), public.stats(uuid, int) to authenticated;

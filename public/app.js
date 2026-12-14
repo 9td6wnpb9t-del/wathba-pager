@@ -292,7 +292,7 @@
   // ================= الفروع والأكواد =================
   function vBranches() {
     const b = S.branch, origin = location.origin;
-    const custUrl = origin + "/b/" + b.code, dispUrl = origin + "/d/" + b.display_token, kitUrl = origin + "/app#/kitchen";
+    const custUrl = origin + "/b/" + b.code, dispUrl = origin + "/d/" + b.display_token, kitUrl = origin + "/app#/kitchen", cntUrl = origin + "/c/" + b.display_token;
     const canEdit = S.me.role !== "staff";
     $("#main").innerHTML = `
       <div class="head"><h1>الفروع والأكواد</h1><div class="tools">${branchSelectWrap()}${canEdit ? `<button id="nb" class="btn" type="button">+ فرع جديد</button>` : ""}</div></div>
@@ -302,6 +302,8 @@
           <p class="muted" style="margin:0">اطبع الكود وحطه عند الكاشير. العميل يمسحه ويكتب رقم طلبه، وجواله يرن أول ما يجهز.</p>
           <div style="display:flex;align-items:center;gap:10px"><span class="muted">كود الفرع</span><span class="num code-big" dir="ltr">${esc(b.code)}</span></div>
           <div class="linkrow"><b>رابط العميل</b><code>${esc(custUrl)}</code><button class="btn" type="button" data-copy="${esc(custUrl)}">نسخ</button></div>
+          <div class="linkrow"><b>شاشة العميل (آيباد عند الكاشير)</b><code>${esc(cntUrl)}</code><button class="btn" type="button" data-copy="${esc(cntUrl)}">نسخ</button><a class="btn" href="${esc(cntUrl)}" target="_blank" rel="noopener">افتح</a></div>
+          <p class="hint" style="margin:-4px 4px 0">كل طلب تضيفه يطلع له كود على هذي الشاشة، العميل يمسحه ويفتح طلبه بدون ما يكتب الرقم.</p>
           <div class="linkrow"><b>شاشة الانتظار (تلفزيون)</b><code>${esc(dispUrl)}</code><button class="btn" type="button" data-copy="${esc(dispUrl)}">نسخ</button><a class="btn" href="${esc(dispUrl)}" target="_blank" rel="noopener">افتح</a>${canEdit ? `<button id="rot" class="btn ghost" type="button">غيّر الرابط</button>` : ""}</div>
           <div class="linkrow"><b>شاشة المطبخ (آيباد)</b><code>${esc(kitUrl)}</code><button class="btn" type="button" data-copy="${esc(kitUrl)}">نسخ</button></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="print" class="btn dark lg" type="button">اطبع الستاند</button></div>
@@ -314,7 +316,7 @@
     $$("[data-copy]").forEach(x => x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.copy); WP.toast("انسخ الرابط"); } catch (e) { WP.toast("ما قدرنا ننسخ، انسخه يدوياً"); } });
     $("#print").onclick = () => window.print();
     if ($("#rot")) $("#rot").onclick = async () => {
-      if (!confirm("الرابط القديم بيوقف، ولازم تفتح الجديد على التلفزيون. متأكد؟")) return;
+      if (!confirm("الرابط القديم لشاشة التلفزيون وشاشة العميل بيوقف، ولازم تفتح الروابط الجديدة. متأكد؟")) return;
       try { const t = await api.rotateDisplay(b.id); b.display_token = t; vBranches(); WP.toast("تغيّر رابط الشاشة"); } catch (e) { WP.toast(WP.errText(e)); }
     };
     if ($("#nb")) $("#nb").onclick = async () => {

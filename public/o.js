@@ -121,5 +121,6 @@
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { tick(); if (armed) WP.keepAwake(); } });
   if (!token) { show("missing"); return; }
   if (armed) WP.keepAwake();
+  api.openOrder(token).catch(() => {});
   tick();
 })();

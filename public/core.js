@@ -150,7 +150,9 @@
       ack: (token, state) => rpc("ack", { p_token: token, p_state: state }),
       rate: (token, stars, note) => rpc("rate_order", { p_token: token, p_stars: stars, p_note: note || null }),
       savePush: (token, s) => rpc("save_push", { p_token: token, p_endpoint: s.endpoint, p_p256dh: s.keys.p256dh, p_auth: s.keys.auth }),
-      getDisplay: token => rpc("get_display", { p_token: token })
+      getDisplay: token => rpc("get_display", { p_token: token }),
+      getCounter: token => rpc("get_counter", { p_token: token }),
+      openOrder: token => rpc("open_order", { p_token: token })
     };
   }
 
@@ -260,6 +262,13 @@
           prep: os.filter(x => x.status === "waiting").slice(0, 8).map(x => ({ label: x.number || x.name, created_at: x.created_at }))
         };
       }),
+      getCounter: token => get(db => {
+        const b = db.branches.find(x => x.display_token === token); if (!b) return null;
+        const last = db.orders.filter(x => x.branch_id === b.id && Date.now() - new Date(x.created_at) < 5 * 60e3).sort((a, c) => a.created_at < c.created_at ? 1 : -1)[0];
+        const ok = last && !last.claimed && (last.status === "waiting" || last.status === "ready");
+        return { org: db.org.name, branch: b.name, color: db.org.color, order: ok ? { label: last.number || last.name, token: last.token, created_at: last.created_at } : null };
+      }),
+      openOrder: token => tx(db => { const o = db.orders.find(x => x.token === token); if (o) o.claimed = true; }),
       _reset() { localStorage.removeItem(KEY); fire(); }
     };
   }
