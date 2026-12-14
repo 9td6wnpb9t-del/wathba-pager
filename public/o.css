@@ -76,3 +76,30 @@ body.is-ready .brand{opacity:.7}
 @keyframes sheet-out{to{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){body.is-ready.flash{background:var(--accent,var(--orange))}}
 .g-nums{display:flex;gap:14px}
+/* الهيدر: شعار المحل واسمه والفرع، وزر اللغة */
+.top{width:100%;display:flex;align-items:center;gap:12px;min-height:44px}
+.logo{width:48px;height:48px;flex:none;border-radius:14px;object-fit:contain;background:var(--paper);border:1px solid var(--line)}
+.who{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+.who .venue{font-size:17px;overflow-wrap:break-word}
+.branch{font-size:13px;color:var(--mute)}
+.branch:empty{display:none}
+.lang{margin-inline-start:auto;display:flex;padding:3px;border-radius:var(--r-pill);background:var(--chip);flex:none}
+.lang button{min-width:44px;min-height:38px;border:0;border-radius:var(--r-pill);background:none;color:var(--ink);font-family:var(--f-head);font-size:14px;font-weight:800;touch-action:manipulation}
+.lang button[aria-pressed=true]{background:var(--egg);color:var(--on-egg)}
+body.is-ready .lang{background:var(--cot-14)}
+/* روابط المحل */
+.links{width:100%;margin-top:28px;text-align:start}
+.links-h{margin:0 0 10px;font-family:var(--f-head);font-size:15px;font-weight:800;color:var(--ink2)}
+.lk-list{display:flex;flex-direction:column;gap:8px}
+.lk{min-height:56px;border-radius:18px;background:var(--paper);border:1px solid var(--line);padding:0 16px;display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-weight:700;font-size:16px;touch-action:manipulation}
+.lk svg{width:22px;height:22px;flex:none;color:var(--egg)}
+.lk .chev{width:18px;height:18px;margin-inline-start:auto;color:var(--ctrl)}
+[dir=ltr] .lk .chev{transform:scaleX(-1)}
+.lk-social{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lk-social:empty{display:none}
+.sc{min-height:44px;padding:0 16px;border-radius:var(--r-pill);background:var(--chip);color:var(--ink);display:flex;align-items:center;text-decoration:none;font-size:14px;font-weight:700;touch-action:manipulation}
+.lk:active,.sc:active{transform:scale(.98)}
+@media (hover:hover) and (pointer:fine){.lk:hover{border-color:var(--ctrl)}.sc:hover{background:var(--sand)}}
+#v-done .links{max-width:420px}
+/* أسهم اللعبة ثابتة الاتجاه في العربي والإنجليزي */
+.g-pad{direction:rtl}

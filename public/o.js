@@ -2,10 +2,12 @@
 (async function () {
   "use strict";
   const { $, esc } = WP;
+  const T = I18N.t;
+  I18N.apply(); I18N.bindToggle($(".lang"));
   const token = (location.pathname.match(/\/o\/([A-Za-z0-9_-]{16,40})/) || [])[1] || new URLSearchParams(location.search).get("t");
   const api = await WP.init();
   const armKey = "wp_armed_" + token;
-  let last = null, armed = localStorage.getItem(armKey) === "1", saidComing = false, lastCalls = 0, timer = null, titleTimer = null, stars = 0;
+  let brand = null, last = null, armed = localStorage.getItem(armKey) === "1", saidComing = false, lastCalls = 0, timer = null, titleTimer = null, stars = 0;
 
   const show = id => { ["loading", "missing", "wait", "ready", "rate", "done", "cancel"].forEach(v => $("#v-" + v).classList.toggle("hide", v !== id)); };
 
@@ -43,16 +45,17 @@
 
   function flashTitle(on) {
     clearInterval(titleTimer);
-    if (!on) { document.title = "طلبك"; return; }
-    let t = false; titleTimer = setInterval(() => { document.title = (t = !t) ? "طلبك جاهز!" : "تفضّل استلمه"; }, 1000);
+    if (!on) { document.title = T("title_order"); return; }
+    let t = false; titleTimer = setInterval(() => { document.title = (t = !t) ? T("ready_h") : T("title_ready2"); }, 1000);
   }
 
   function render(o) {
     if (!o) { show("missing"); return; }
-    $("#venue").textContent = o.org || "";
+    $("#venue").textContent = (I18N.lang === "en" && brand && brand.name_en) || o.org || "";
+    $("#branch").textContent = o.branch || "";
     const lbl = o.number || o.name || "";
     $("#w-num").textContent = lbl; $("#r-num").textContent = lbl;
-    $("#w-num").setAttribute("aria-label", "رقم الطلب " + lbl); $("#r-num").setAttribute("aria-label", "رقم الطلب " + lbl);
+    $("#w-num").setAttribute("aria-label", T("num_aria", { n: lbl })); $("#r-num").setAttribute("aria-label", T("num_aria", { n: lbl }));
     // الأرقام كبيرة دائماً، والأسماء أصغر حسب طولها
     const isNum = /^\d{1,6}$/.test(lbl);
     const fs = isNum ? (lbl.length > 4 ? "clamp(80px,26vw,120px)" : "") : (lbl.length > 12 ? "clamp(30px,9vw,40px)" : "clamp(40px,12vw,60px)");
@@ -85,8 +88,8 @@
 
   function setComingUi() {
     $("#btn-coming").disabled = saidComing;
-    $("#btn-coming").firstChild.nodeValue = saidComing ? "تمام، ننتظرك" : "جاي!";
-    $("#coming-hint").textContent = saidComing ? "الكاشير عرف إنك جاي" : "يوقف الصوت ويبلّغ الكاشير";
+    $("#coming-txt").textContent = saidComing ? T("coming_done") : T("coming");
+    $("#coming-hint").textContent = saidComing ? T("coming_done_hint") : T("coming_hint");
   }
   $("#btn-coming").onclick = async () => {
     saidComing = true; WP.sound.stop(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} flashTitle(false); document.body.classList.remove("flash"); setComingUi();
@@ -95,7 +98,9 @@
 
   // التقييم
   const starSvg = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1 6.1 20.3l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
-  $("#stars").innerHTML = [1, 2, 3, 4, 5].map(n => '<button type="button" role="radio" aria-checked="false" aria-label="' + n + ' من 5" data-n="' + n + '">' + starSvg + "</button>").join("");
+  $("#stars").innerHTML = [1, 2, 3, 4, 5].map(n => '<button type="button" role="radio" aria-checked="false" data-n="' + n + '">' + starSvg + "</button>").join("");
+  const starLabels = () => WP.$$("#stars button").forEach(b => b.setAttribute("aria-label", T("star_n", { n: b.dataset.n })));
+  starLabels();
   $("#stars").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     stars = +b.dataset.n;
@@ -119,7 +124,7 @@
   let fails = 0;
   function netBar(on) {
     let b = document.getElementById("net-bar");
-    if (on && !b) { b = document.createElement("div"); b.id = "net-bar"; b.className = "net-bar"; b.setAttribute("role", "status"); b.textContent = "انقطع الاتصال… نحاول نرجع"; document.body.appendChild(b); }
+    if (on && !b) { b = document.createElement("div"); b.id = "net-bar"; b.className = "net-bar"; b.setAttribute("role", "status"); b.textContent = T("net"); document.body.appendChild(b); }
     if (!on && b) b.remove();
   }
   window.addEventListener("online", () => tick());
@@ -132,7 +137,35 @@
     if (!last || last.status === "waiting" || last.status === "ready") timer = setTimeout(tick, document.visibilityState === "visible" ? 2500 : 6000);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { tick(); if (armed) WP.keepAwake(); } });
+  // هوية المحل: الشعار والروابط، مرة وحدة
+  const ICONS = {
+    menu: '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/>',
+    maps: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    website: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>'
+  };
+  const svg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>";
+  const okUrl = u => typeof u === "string" && /^https:\/\/[^\s<>"]+$/.test(u);
+  function renderBrand() {
+    if (!brand) return;
+    const logo = $("#logo");
+    if (brand.logo && /^data:image\/(png|jpeg|webp);base64,/.test(brand.logo)) { logo.src = brand.logo; logo.classList.remove("hide"); }
+    if (last) $("#venue").textContent = (I18N.lang === "en" && brand.name_en) || last.org || "";
+    const L = brand.links || {};
+    const venue = (I18N.lang === "en" && brand.name_en) || (last && last.org) || "";
+    const rows = ["menu", "maps", "website"].filter(k => okUrl(L[k]))
+      .map(k => '<a class="lk" target="_blank" rel="noopener" href="' + esc(L[k]) + '">' + svg(ICONS[k]) + "<span>" + esc(T("l_" + k)) + '</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>').join("");
+    const soc = ["instagram", "tiktok", "snapchat"].filter(k => okUrl(L[k]))
+      .map(k => '<a class="sc" target="_blank" rel="noopener" href="' + esc(L[k]) + '">' + esc(T("l_" + k)) + "</a>").join("");
+    WP.$$("[data-links]").forEach(sec => {
+      sec.querySelector(".links-h").textContent = T("from", { venue });
+      sec.querySelector(".lk-list").innerHTML = rows; sec.querySelector(".lk-social").innerHTML = soc;
+      sec.classList.toggle("hide", !rows && !soc);
+    });
+  }
+  I18N.onChange(() => { starLabels(); setComingUi(); if (last) { const lbl = last.number || last.name || ""; $("#venue").textContent = (I18N.lang === "en" && brand && brand.name_en) || last.org || ""; ["#w-num", "#r-num"].forEach(id => $(id).setAttribute("aria-label", T("num_aria", { n: lbl }))); } renderBrand(); if (!document.body.classList.contains("flash")) document.title = T("title_order"); });
+
   if (!token) { show("missing"); return; }
+  api.getBrand(token).then(b => { brand = b; renderBrand(); }).catch(() => {});
   if (armed) WP.keepAwake();
   api.openOrder(token).catch(() => {});
   tick();

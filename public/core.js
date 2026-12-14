@@ -24,12 +24,15 @@
   };
   W.errText = e => {
     const m = String((e && (e.message || e.error_description || e.msg)) || e || "");
+    if (window.I18N && I18N.lang === "en") return /Failed to fetch|NetworkError|network/i.test(m) ? I18N.t("net") : I18N.t("err");
     if (/duplicate_active/.test(m)) return "هذا الرقم موجود في الطلبات الحالية";
     if (/too_soon/.test(m)) return "انتظر ثواني قبل النداء مرة ثانية";
     if (/Invalid login|invalid_credentials/i.test(m)) return "البريد أو كلمة السر غير صحيحة";
     if (/already registered|already_exists/i.test(m)) return "هذا البريد مسجل، سجّل دخول";
     if (/Password should be|weak_password/i.test(m)) return "كلمة السر قصيرة (8 أحرف على الأقل)";
     if (/forbidden/.test(m)) return "ما عندك صلاحية";
+    if (/bad_link/.test(m)) return "فيه رابط غلط. كل رابط لازم يبدأ بـ https://";
+    if (/orgs_logo_fmt|value too long/.test(m)) return "الشعار كبير أو صيغته غير مدعومة";
     if (/Failed to fetch|NetworkError|network/i.test(m)) return "انقطع الاتصال، جرّب مرة ثانية";
     return "صار خطأ، جرّب مرة ثانية";
   };
@@ -177,6 +180,9 @@
       // عام
       getOrder: token => rpc("get_order", { p_token: token }),
       getBranch: code => rpc("get_branch", { p_code: code }),
+      getBrand: token => rpc("get_brand", { p_token: token }),
+      updateBrand: (nameEn, links) => rpc("update_brand", { p_name_en: nameEn || null, p_links: links || {} }),
+      setLogo: logo => rpc("set_logo", { p_logo: logo || null }),
       claim: (code, number) => rpc("claim_order", { p_code: code, p_number: number }),
       ack: (token, state) => rpc("ack", { p_token: token, p_state: state }),
       rate: (token, stars, note) => rpc("rate_order", { p_token: token, p_stars: stars, p_note: note || null }),
@@ -195,7 +201,7 @@
     const tok = () => Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[b % 64]).join("");
     const now = () => new Date().toISOString();
     const seed = () => {
-      const org = { id: uid(), name: "مقهى تجريبي", color: "var(--orange)", google_url: "https://maps.google.com", rate_min: 4, alert_title: null, alert_body: null };
+      const org = { id: uid(), name: "مقهى تجريبي", color: "#FF6420", google_url: "https://maps.google.com", rate_min: 4, alert_title: null, alert_body: null, name_en: null, logo: null, links: {} };
       const br = { id: uid(), org_id: org.id, name: "الفرع الرئيسي", code: "DEMO42", display_token: "demo-display", next_number: 101 };
       return { v: 1, user: null, org, branches: [br], orders: [], events: [], ratings: [] };
     };
@@ -271,7 +277,10 @@
         const b = db.branches.find(x => x.id === o.branch_id);
         return { number: o.number, name: o.name, status: o.status, alert: o.alert, calls: o.calls, created_at: o.created_at, ready_at: o.ready_at, org: db.org.name, color: db.org.color, branch: b.name, google_url: db.org.google_url, rate_min: db.org.rate_min, rated: db.ratings.some(r => r.order_id === o.id) };
       }),
-      getBranch: code => get(db => { const b = db.branches.find(x => x.code === String(code).toUpperCase()); return b ? { org: db.org.name, branch: b.name, color: db.org.color } : null; }),
+      getBranch: code => get(db => { const b = db.branches.find(x => x.code === String(code).toUpperCase()); return b ? { org: db.org.name, branch: b.name, color: db.org.color, logo: db.org.logo || null, name_en: db.org.name_en || null } : null; }),
+      getBrand: token => get(db => { const o = db.orders.find(x => x.token === token); if (!o) return null; const L = Object.assign({}, db.org.links || {}); if (!L.maps && db.org.google_url) L.maps = db.org.google_url; return { logo: db.org.logo || null, name_en: db.org.name_en || null, links: L }; }),
+      updateBrand: (nameEn, links) => tx(db => { const out = {}; ["menu", "maps", "website", "instagram", "tiktok", "snapchat"].forEach(k => { const v = String((links || {})[k] || "").trim(); if (v) { if (!/^https:\/\/[^\s<>"]+$/.test(v)) throw new Error("bad_link"); out[k] = v; } }); db.org.name_en = (nameEn || "").trim() || null; db.org.links = out; }),
+      setLogo: logo => tx(db => { db.org.logo = logo || null; }),
       claim: (code, number) => tx(db => {
         const b = db.branches.find(x => x.code === String(code).toUpperCase()); if (!b) return null;
         const o = db.orders.filter(x => x.branch_id === b.id && x.number === String(number).trim() && (x.status === "waiting" || x.status === "ready") && fresh(x)).pop();

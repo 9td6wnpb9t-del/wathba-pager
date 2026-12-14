@@ -341,7 +341,9 @@
   // ================= الإعدادات =================
   function vSettings() {
     const o = S.me.org, canEdit = S.me.role !== "staff";
-    const colors = ["var(--orange)", "#F2B33D", "#9FD6B2", "#A9CCF5", "#E9B8D0", "var(--cotton)"];
+    const colors = ["#FF6420", "#F2B33D", "#9FD6B2", "#A9CCF5", "#E9B8D0", "#EEEAE4"];
+    const L = o.links || {};
+    const linkField = (k, label, ph) => `<label class="field">${label}<input id="l-${k}" class="input" dir="ltr" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${ph}" value="${esc(L[k] || "")}"></label>`;
     $("#main").innerHTML = `
       <div class="head"><h1>الإعدادات</h1></div>
       <form id="st" class="form card" novalidate>
@@ -355,7 +357,65 @@
         <p id="s-err" class="err" role="alert"></p>
         <button class="btn dark lg" type="submit" ${canEdit ? "" : "disabled"}>حفظ التغييرات</button>
       </form>
+      <form id="sb" class="form card" novalidate>
+        <h2 class="card-h">صفحة العميل</h2>
+        <div class="field">شعار المحل<span class="hint">يطلع فوق في صفحة العميل جنب اسم المحل والفرع. صورة مربعة PNG أو JPG</span>
+          <div class="logo-row"><img id="lg-img" class="logo-prev${o.logo ? "" : " hide"}" alt="الشعار الحالي" src="${o.logo ? esc(o.logo) : ""}"><span id="lg-none" class="logo-prev empty${o.logo ? " hide" : ""}">ما فيه شعار</span>
+            <label class="btn ghost" ${canEdit ? "" : "aria-disabled=true"}>ارفع الشعار<input id="lg-file" type="file" accept="image/png,image/jpeg,image/webp" class="sr" ${canEdit ? "" : "disabled"}></label>
+            <button id="lg-del" type="button" class="btn ghost${o.logo ? "" : " hide"}" ${canEdit ? "" : "disabled"}>احذف</button></div></div>
+        <label class="field">اسم المحل بالإنجليزي<span class="hint">يطلع للعميل لما يختار الإنجليزي</span><input id="s-en" class="input" dir="ltr" maxlength="80" value="${esc(o.name_en || "")}"></label>
+        <p class="hint" style="margin:0">روابط تطلع للعميل وهو ينتظر. اللي تتركه فاضي ما يظهر.</p>
+        ${linkField("menu", "رابط المنيو", "https://")}
+        ${linkField("maps", "رابط الموقع على الخريطة", "اتركه فاضي ونستخدم رابط قوقل ماب اللي فوق")}
+        ${linkField("website", "الموقع الإلكتروني", "https://")}
+        ${linkField("instagram", "انستقرام", "@اسم_الحساب أو الرابط")}
+        ${linkField("tiktok", "تيك توك", "@اسم_الحساب أو الرابط")}
+        ${linkField("snapchat", "سناب", "@اسم_الحساب أو الرابط")}
+        <p id="sb-err" class="err" role="alert"></p>
+        <button class="btn dark lg" type="submit" ${canEdit ? "" : "disabled"}>حفظ صفحة العميل</button>
+      </form>
       <p class="muted small">${esc(S.me.email || "")}</p>`;
+    // الروابط: نقبل اسم الحساب أو الرابط، ونحوّلها كلها لروابط https
+    const SOC = { instagram: "https://instagram.com/", tiktok: "https://www.tiktok.com/@", snapchat: "https://www.snapchat.com/add/" };
+    const normLink = (k, v) => {
+      v = v.trim(); if (!v) return "";
+      if (/^http:\/\//i.test(v)) v = "https://" + v.slice(7);
+      if (/^https:\/\//i.test(v)) return v;
+      if (SOC[k]) { const h = v.replace(/^@/, "").replace(/[^A-Za-z0-9._-]/g, ""); return h ? SOC[k] + h : ""; }
+      return /^[^\s]+\.[^\s]+$/.test(v) ? "https://" + v : v;
+    };
+    $("#sb").onsubmit = async e => {
+      e.preventDefault();
+      const links = {}; let bad = false;
+      ["menu", "maps", "website", "instagram", "tiktok", "snapchat"].forEach(k => { const v = normLink(k, $("#l-" + k).value); $("#l-" + k).value = v; if (v) { if (!/^https:\/\/[^\s<>"]+$/.test(v)) bad = true; links[k] = v; } });
+      if (bad) { $("#sb-err").textContent = "فيه رابط غلط. اكتب الرابط كامل أو اسم الحساب"; return; }
+      try { await api.updateBrand($("#s-en").value.trim(), links); S.me = await api.myOrg(); WP.toast("انحفظت صفحة العميل"); $("#sb-err").textContent = ""; }
+      catch (er) { $("#sb-err").textContent = WP.errText(er); }
+    };
+    // الشعار: نصغّره في المتصفح لـ 256 بكسل قبل الحفظ
+    async function shrink(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+        const k = Math.min(1, 256 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        let d = c.toDataURL("image/png");
+        if (d.length > 190000) { const w = c.toDataURL("image/webp", 0.9); d = w.startsWith("data:image/webp") ? w : c.toDataURL("image/jpeg", 0.88); }
+        return d;
+      } finally { URL.revokeObjectURL(url); }
+    }
+    const showLogo = d => { $("#lg-img").src = d || ""; $("#lg-img").classList.toggle("hide", !d); $("#lg-none").classList.toggle("hide", !!d); $("#lg-del").classList.toggle("hide", !d); };
+    $("#lg-file").onchange = async () => {
+      const f = $("#lg-file").files[0]; $("#lg-file").value = ""; if (!f) return;
+      if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { $("#sb-err").textContent = "الصيغة لازم تكون PNG أو JPG"; return; }
+      try { const d = await shrink(f); await api.setLogo(d); showLogo(d); S.me = await api.myOrg(); WP.toast("انحفظ الشعار"); $("#sb-err").textContent = ""; }
+      catch (er) { $("#sb-err").textContent = WP.errText(er); }
+    };
+    $("#lg-del").onclick = async () => {
+      try { await api.setLogo(null); showLogo(null); S.me = await api.myOrg(); WP.toast("انحذف الشعار"); }
+      catch (er) { $("#sb-err").textContent = WP.errText(er); }
+    };
     let color = o.color;
     $$("[data-color]").forEach(b => b.onclick = () => { color = b.dataset.color; $$("[data-color]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     $("#st").onsubmit = async e => {

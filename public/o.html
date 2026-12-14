@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#EEEAE4">
 <meta name="robots" content="noindex">
-<title>طلبك</title>
+<title data-t="title_order">طلبك</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/style.css">
@@ -14,101 +14,108 @@
 </head>
 <body>
 <div id="app" class="screen">
-  <header class="top"><span id="venue" class="venue">…</span></header>
+  <header class="top">
+    <img id="logo" class="logo hide" alt="">
+    <div class="who"><span id="venue" class="venue">…</span><small id="branch" class="branch"></small></div>
+    <div class="lang" role="group" data-t-aria="lang_aria" aria-label="اللغة"><button type="button" data-lang="ar" aria-pressed="true">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </header>
 
-  <main id="v-loading" class="view center"><span class="muted">لحظة…</span></main>
+  <main id="v-loading" class="view center"><span class="muted" data-t="loading">لحظة…</span></main>
 
   <main id="v-missing" class="view center hide">
-    <h1 class="h1">ما لقينا الطلب</h1>
-    <p class="muted">الرابط قديم أو غير صحيح. اسأل الكاشير.</p>
+    <h1 class="h1" data-t="missing_h">ما لقينا الطلب</h1>
+    <p class="muted" data-t="missing_p">الرابط قديم أو غير صحيح. اسأل الكاشير.</p>
   </main>
 
   <main id="v-wait" class="view hide">
     <div class="center grow">
-      <span class="muted lbl">رقم طلبك</span>
+      <span class="muted lbl" data-t="your_number">رقم طلبك</span>
       <span id="w-num" class="num big"></span>
-      <span id="w-state" class="state hide" role="status" aria-live="polite">يتحضّر</span>
+      <span id="w-state" class="state hide" role="status" aria-live="polite" data-t="preparing">يتحضّر</span>
     </div>
     <div class="foot">
       <button id="btn-arm" class="arm" type="button">
         <span class="arm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
-        <b>اضغط هنا عشان يرن جوالك</b>
-        <span>بنسمّعك الصوت مرة للتجربة</span>
+        <b data-t="arm_b">اضغط هنا عشان يرن جوالك</b>
+        <span data-t="arm_s">بنسمّعك الصوت مرة للتجربة</span>
       </button>
-      <p id="arm-hint" class="muted small">ارفع صوت جوالك، وما تحتاج تطبيق</p>
+      <p id="arm-hint" class="muted small" data-t="arm_hint">ارفع صوت جوالك، وما تحتاج تطبيق</p>
       <div id="armed-box" class="hide" style="width:100%">
         <button id="btn-game" class="btn dark lg block" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-3 2-4 4-4h6c2 0 3-1 3-3s-1-3-3-3H9"/><circle cx="17.5" cy="17" r="2.5"/></svg>
-          العب الثعبان وأنت تنتظر
+          <span data-t="game_btn">العب الثعبان وأنت تنتظر</span>
         </button>
         <div class="armed" role="status">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
-          <div><b>جوالك بيرن أول ما يجهز</b><span>خلّ الصفحة مفتوحة، حتى لو الجوال على الصامت</span></div>
+          <div><b data-t="armed_b">جوالك بيرن أول ما يجهز</b><span data-t="armed_s">خلّ الصفحة مفتوحة، حتى لو الجوال على الصامت</span></div>
         </div>
-        <button id="btn-push" class="link hide" type="button">نبّهني حتى لو قفلت الجوال</button>
+        <button id="btn-push" class="link hide" type="button" data-t="push">نبّهني حتى لو قفلت الجوال</button>
       </div>
     </div>
+    <section class="links hide" data-links><h2 class="links-h"></h2><div class="lk-list"></div><div class="lk-social"></div></section>
   </main>
 
   <main id="v-ready" class="view hide" role="alert">
     <div class="center grow">
-      <h1 class="h1 xl">طلبك جاهز!</h1>
+      <h1 class="h1 xl" data-t="ready_h">طلبك جاهز!</h1>
       <span id="r-num" class="num big beat"></span>
-      <span class="pick">تفضّل الكاونتر</span>
+      <span class="pick" data-t="pick">تفضّل الكاونتر</span>
     </div>
     <div class="foot">
-      <button id="btn-coming" class="coming" type="button">جاي!<span id="coming-hint">يوقف الصوت ويبلّغ الكاشير</span></button>
+      <button id="btn-coming" class="coming" type="button"><b id="coming-txt">جاي!</b><span id="coming-hint">يوقف الصوت ويبلّغ الكاشير</span></button>
     </div>
   </main>
 
   <!-- لعبة الثعبان -->
-  <section id="game" class="game hide" aria-label="لعبة الثعبان">
+  <section id="game" class="game hide" data-t-aria="game_aria" aria-label="لعبة الثعبان">
     <div class="g-bar">
       <b id="g-num" class="num"></b>
-      <span>يتحضّر، وبنقطع اللعبة أول ما يجهز</span>
-      <button id="g-close" class="icon-btn" type="button" aria-label="اقفل اللعبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <span data-t="game_bar">يتحضّر، وبنقطع اللعبة أول ما يجهز</span>
+      <button id="g-close" class="icon-btn" type="button" data-t-aria="game_close" aria-label="اقفل اللعبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <div class="g-score"><b>الثعبان</b><span class="g-nums"><span>النقاط <b id="g-pts" class="num">0</b></span><span>أفضل <span id="g-best">0</span></span></span></div>
-    <div class="g-wrap"><canvas id="g-cv" width="340" height="340"></canvas><button id="g-start" class="g-start" type="button">ابدأ</button></div>
+    <div class="g-score"><b data-t="game_name">الثعبان</b><span class="g-nums"><span><span data-t="pts">النقاط</span> <b id="g-pts" class="num">0</b></span><span><span data-t="best">أفضل</span> <span id="g-best">0</span></span></span></div>
+    <div class="g-wrap"><canvas id="g-cv" width="340" height="340"></canvas><button id="g-start" class="g-start" type="button" data-t="start">ابدأ</button></div>
     <div class="g-pad">
-      <span></span><button type="button" data-d="up" aria-label="فوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><span></span>
-      <button type="button" data-d="right" aria-label="يمين"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button type="button" data-d="down" aria-label="تحت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-      <button type="button" data-d="left" aria-label="يسار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span></span><button type="button" data-d="up" data-t-aria="up" aria-label="فوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><span></span>
+      <button type="button" data-d="right" data-t-aria="right" aria-label="يمين"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button type="button" data-d="down" data-t-aria="down" aria-label="تحت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button type="button" data-d="left" data-t-aria="left" aria-label="يسار"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
-    <p class="muted small" style="margin:0">اسحب بإصبعك على اللوحة أو استخدم الأسهم</p>
+    <p class="muted small" style="margin:0" data-t="swipe">اسحب بإصبعك على اللوحة أو استخدم الأسهم</p>
   </section>
 
   <main id="v-rate" class="view hide">
     <div class="center grow">
-      <h1 class="h1">بالعافية!</h1>
-      <p class="q">وش رأيك بطلبك اليوم؟</p>
-      <div id="stars" class="stars" role="radiogroup" aria-label="تقييمك من 5" dir="ltr"></div>
-      <p id="rate-msg" class="ok-msg hide" role="status">يسعدنا! ساعدنا بتقييم في قوقل</p>
-      <label id="rate-note-wrap" class="field note hide">وش اللي نقدر نحسّنه؟
+      <h1 class="h1" data-t="rate_h">بالعافية!</h1>
+      <p class="q" data-t="rate_q">وش رأيك بطلبك اليوم؟</p>
+      <div id="stars" class="stars" role="radiogroup" data-t-aria="stars_aria" aria-label="تقييمك من 5" dir="ltr"></div>
+      <p id="rate-msg" class="ok-msg hide" role="status" data-t="rate_msg">يسعدنا! ساعدنا بتقييم في قوقل</p>
+      <label id="rate-note-wrap" class="field note hide"><span data-t="rate_note">وش اللي نقدر نحسّنه؟</span>
         <textarea id="rate-note" class="input" maxlength="500" rows="3"></textarea>
       </label>
     </div>
     <div class="foot">
-      <a id="btn-google" class="btn primary lg block hide" target="_blank" rel="noopener">قيّمنا في قوقل ماب</a>
-      <button id="btn-send" class="btn dark lg block hide" type="button">أرسل للمحل</button>
-      <p id="rate-tip" class="muted small">اضغط على النجوم</p>
+      <a id="btn-google" class="btn primary lg block hide" target="_blank" rel="noopener" data-t="google">قيّمنا في قوقل ماب</a>
+      <button id="btn-send" class="btn dark lg block hide" type="button" data-t="send">أرسل للمحل</button>
+      <p id="rate-tip" class="muted small" data-t="rate_tip">اضغط على النجوم</p>
     </div>
   </main>
 
   <main id="v-done" class="view center hide">
-    <h1 class="h1">شكراً لك</h1>
-    <p class="muted">نشوفك قريب</p>
+    <h1 class="h1" data-t="done_h">شكراً لك</h1>
+    <p class="muted" data-t="done_p">نشوفك قريب</p>
+    <section class="links hide" data-links><h2 class="links-h"></h2><div class="lk-list"></div><div class="lk-social"></div></section>
   </main>
 
   <main id="v-cancel" class="view center hide">
-    <h1 class="h1">انلغى الطلب</h1>
-    <p class="muted">لو فيه خطأ، كلّم الكاشير.</p>
+    <h1 class="h1" data-t="cancel_h">انلغى الطلب</h1>
+    <p class="muted" data-t="cancel_p">لو فيه خطأ، كلّم الكاشير.</p>
   </main>
 
   <img class="brand" src="/wathba-logo-dark.svg" alt="WATHBA">
 </div>
 <script src="/supabase.js"></script>
+<script src="/i18n.js"></script>
 <script src="/core.js"></script>
 <script src="/snake.js"></script>
 <script src="/o.js"></script>

@@ -138,3 +138,12 @@
 
 @media (prefers-reduced-transparency:reduce){.side{background:var(--egg)!important;backdrop-filter:none!important}}
 .ord .meta .late-note{color:var(--warn);font-weight:600}
+/* إعدادات صفحة العميل */
+#sb{margin-top:16px}
+.card-h{margin:0;font-family:var(--f-head);font-size:19px;font-weight:800}
+.logo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.logo-prev{width:64px;height:64px;border-radius:18px;object-fit:contain;background:var(--paper);border:1px solid var(--line);flex:none}
+.logo-prev.empty{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);text-align:center;padding:4px}
+.logo-prev.empty.hide{display:none}
+.btn:has(input:focus-visible){outline:3px solid var(--egg);outline-offset:3px}
+.input[dir=ltr]:placeholder-shown{direction:rtl;text-align:right}

@@ -33,7 +33,7 @@
   function over() {
     alive = false; clearInterval(timer);
     if (pts > best) { best = pts; try { localStorage.setItem("wp_snake_best", String(best)); } catch (e) {} $("#g-best").textContent = best; }
-    const b = $("#g-start"); b.textContent = "مرة ثانية"; b.classList.remove("hide");
+    const b = $("#g-start"); b.textContent = window.I18N ? I18N.t("again") : "مرة ثانية"; b.classList.remove("hide");
   }
   function step() {
     dir = nextDir;
@@ -73,7 +73,7 @@
       onExit = exit; open = true;
       $("#g-num").textContent = label; $("#g-best").textContent = best;
       $("#game").classList.remove("hide"); document.body.style.overflow = "hidden";
-      const b = $("#g-start"); b.textContent = "ابدأ"; b.classList.remove("hide");
+      const b = $("#g-start"); b.textContent = window.I18N ? I18N.t("start") : "ابدأ"; b.classList.remove("hide");
       snake = null; requestAnimationFrame(size);
     },
     close() {

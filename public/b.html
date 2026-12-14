@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#EEEAE4">
 <meta name="robots" content="noindex">
-<title>تابع طلبك</title>
+<title data-t="b_title">تابع طلبك</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/o.css">
@@ -13,23 +13,28 @@
 </head>
 <body>
 <div class="screen">
-  <header class="top"><span id="venue" class="venue">…</span></header>
+  <header class="top">
+    <img id="logo" class="logo hide" alt="">
+    <div class="who"><span id="venue" class="venue">…</span><small id="branch" class="branch"></small></div>
+    <div class="lang" role="group" data-t-aria="lang_aria" aria-label="اللغة"><button type="button" data-lang="ar" aria-pressed="true">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </header>
   <main class="view">
     <form id="f" class="center grow" autocomplete="off" novalidate>
-      <h1 class="h1">وش رقم طلبك؟</h1>
-      <p class="muted" style="margin:0">تلقاه على الإيصال</p>
-      <label class="sr" for="n">رقم الطلب</label>
+      <h1 class="h1" data-t="b_h">وش رقم طلبك؟</h1>
+      <p class="muted" style="margin:0" data-t="b_sub">تلقاه على الإيصال</p>
+      <label class="sr" for="n" data-t="b_label">رقم الطلب</label>
       <input id="n" class="num pad-input" inputmode="numeric" pattern="[0-9]*" maxlength="6" required aria-describedby="e">
       <p id="e" class="err" role="alert"></p>
     </form>
     <div class="foot">
-      <button id="go" form="f" class="btn primary lg block" type="submit">تابع طلبي</button>
-      <p class="muted small">بدون تطبيق. جوالك يرن أول ما يجهز.</p>
+      <button id="go" form="f" class="btn primary lg block" type="submit" data-t="b_go">تابع طلبي</button>
+      <p class="muted small" data-t="b_note">بدون تطبيق. جوالك يرن أول ما يجهز.</p>
     </div>
   </main>
   <img class="brand" src="/wathba-logo-dark.svg" alt="WATHBA">
 </div>
 <script src="/supabase.js"></script>
+<script src="/i18n.js"></script>
 <script src="/core.js"></script>
 <script src="/b.js"></script>
 </body>
