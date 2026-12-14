@@ -16,7 +16,7 @@
   async function load() {
     try {
       const d = await api.getCounter(token);
-      $("#conn").classList.remove("off");
+      $("#conn").classList.add("hide");
       if (!d) { ["idle", "order", "done"].forEach(v => $("#v-" + v).classList.add("hide")); $("#bad").classList.remove("hide"); return; }
       $("#bad").classList.add("hide");
       $("#venue").textContent = d.org;
@@ -32,7 +32,7 @@
         // الطلب اللي كان معروض انمسح: نعرض «تمام» شوي وبعدين نرجع للانتظار
         shown = null; doneUntil = Date.now() + 3500; view("done");
       } else if (Date.now() > doneUntil) view("idle");
-    } catch (e) { $("#conn").classList.add("off"); }
+    } catch (e) { $("#conn").classList.remove("hide"); }
   }
   if (!token) { ["idle", "order", "done"].forEach(v => $("#v-" + v).classList.add("hide")); $("#bad").classList.remove("hide"); return; }
   WP.keepAwake();

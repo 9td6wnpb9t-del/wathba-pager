@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#3B2745">
+<meta name="theme-color" content="#EEEAE4">
 <meta name="robots" content="noindex">
 <title>شاشة العميل</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
@@ -13,21 +13,27 @@
 </head>
 <body>
 <div class="cs">
-  <header class="cs-top"><span id="venue">…</span><span id="conn" class="dot" title="الاتصال"></span></header>
+  <header class="cs-top"><b id="venue">…</b><span id="conn" class="cs-off hide" role="status">انقطع الاتصال… نحاول نرجع</span></header>
 
   <main id="v-idle" class="cs-view">
-    <img src="/wathba-logo-light.svg" alt="وَثبة" class="cs-logo">
+    <img src="/wathba-logo-dark.svg" alt="وَثبة" class="cs-logo">
     <h1>أهلاً بك</h1>
     <p>اطلب من الكاشير، وبيطلع لك كود هنا تمسحه بجوالك</p>
   </main>
 
-  <main id="v-order" class="cs-view hide">
-    <h1>امسح الكود ويرن جوالك</h1>
-    <div class="cs-card">
-      <div id="qr" class="cs-qr" role="img" aria-label="رمز QR لطلبك"></div>
-      <div class="cs-num"><span>رقم طلبك</span><b id="num" class="num"></b></div>
-    </div>
-    <p>افتح الكاميرا ووجّهها على الكود. بدون تطبيق.</p>
+  <main id="v-order" class="cs-split hide">
+    <section class="cs-numside">
+      <div class="cs-numwrap"><span>رقم طلبك</span><b id="num" class="num"></b></div>
+      <p>أول ما يجهز طلبك، جوالك يرن.</p>
+    </section>
+    <section class="cs-scan">
+      <h1>امسح الكود</h1>
+      <div class="cs-frame">
+        <i class="c1" aria-hidden="true"></i><i class="c2" aria-hidden="true"></i><i class="c3" aria-hidden="true"></i><i class="c4" aria-hidden="true"></i>
+        <div id="qr" class="cs-qr" role="img" aria-label="رمز QR لطلبك"></div>
+      </div>
+      <ol class="cs-steps"><li><b>١</b>افتح الكاميرا</li><li><b>٢</b>وجّهها على الكود</li><li><b>٣</b>انتظر الرنة</li></ol>
+    </section>
   </main>
 
   <main id="v-done" class="cs-view hide">

@@ -1,21 +1,43 @@
 /* Hallmark v2.0.0 | redesign, floor pass | theme: WATHBA brand, kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
 /* critique: floor applied by hand without sloplint; colours and fonts tokenized, middle-dot strings, decorative dots and tracked labels removed, the drawn phone replaced by the real ready screen */
 /* answered: org accent swatches in app.js and the theme-color meta stay hex because they are stored data and meta values, not styling */
-body{background:var(--egg);color:var(--on-egg);overflow:clip}
-.cs{height:100dvh;display:flex;flex-direction:column;padding:calc(18px + var(--safe-t)) 28px calc(18px + var(--safe-b))}
-.cs-top{display:flex;align-items:center;justify-content:space-between;font-family:var(--f-head);font-weight:700;font-size:20px;color:var(--on-egg2)}
-.cs-view{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+body{background:var(--cotton);color:var(--ink);overflow:clip}
+.cs{position:relative;height:100dvh;display:flex;flex-direction:column}
+.cs-top{position:absolute;inset-inline:0;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:calc(22px + var(--safe-t)) 40px 0;font-family:var(--f-head);font-size:22px;font-weight:700;pointer-events:none}
+.cs-off{margin-inline-start:auto;background:var(--egg);color:var(--on-egg);border-radius:var(--r-pill);padding:6px 14px;font-family:var(--f-body);font-size:15px;font-weight:600}
+/* الانتظار والتمام */
+.cs-view{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:28px}
 .cs-view h1{font-size:clamp(32px,5.5vw,56px);font-weight:900}
-.cs-view p{margin:0;font-size:clamp(17px,2.4vw,24px);color:var(--on-egg2)}
+.cs-view p{margin:0;font-size:clamp(17px,2.4vw,24px);color:var(--ink2)}
 .cs-logo{height:56px}
-.cs-card{display:flex;align-items:center;gap:clamp(20px,4vw,48px);background:var(--cotton);color:var(--ink);border-radius:36px;padding:clamp(18px,3vw,32px);box-shadow:0 0 0 10px var(--orange)}
-.cs-qr{width:clamp(220px,36vh,380px);aspect-ratio:1}
-.cs-qr svg{width:100%;height:100%}
-.cs-num{display:flex;flex-direction:column;gap:6px;align-items:center}
-.cs-num span{font-size:18px;color:var(--mute)}
-.cs-num b{font-size:clamp(80px,16vh,150px)}
-.cs-num b.txt{font-size:clamp(36px,6vh,60px);font-family:var(--f-head)}
 .cs-ok{width:120px;height:120px;border-radius:50%;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .cs-ok svg{width:64px;height:64px}
-.cs-bad{position:fixed;inset:0;margin:auto;height:fit-content;text-align:center;font-size:22px;padding:30px;background:var(--egg)}
-@media (orientation:portrait){.cs-card{flex-direction:column}}
+/* الطلب: نصف برتقالي للرقم ونصف للكود */
+.cs-split{flex:1;display:flex;min-height:0}
+.cs-numside{flex:0 0 44%;background:var(--orange);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:calc(96px + var(--safe-t)) 44px calc(40px + var(--safe-b));min-width:0}
+.cs-numwrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.cs-numwrap span{font-size:clamp(18px,2.2vw,26px);font-weight:600}
+.cs-numwrap b{font-size:clamp(110px,18vw,240px);line-height:.95;letter-spacing:-.03em;overflow-wrap:break-word;min-width:0}
+.cs-numwrap b.txt{font-family:var(--f-head);font-size:clamp(44px,6.5vw,84px);line-height:1.2;letter-spacing:0}
+.cs-numside p{margin:0;font-size:clamp(17px,1.9vw,22px);font-weight:600;line-height:1.5}
+.cs-scan{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,34px);padding:28px;min-width:0}
+.cs-scan h1{font-size:clamp(32px,4.2vw,52px);font-weight:900}
+.cs-frame{position:relative;padding:clamp(18px,2.6vh,28px)}
+.cs-frame i{position:absolute;width:clamp(38px,5.5vh,56px);aspect-ratio:1;border:0 solid var(--orange)}
+.cs-frame .c1{top:0;right:0;border-top-width:7px;border-right-width:7px;border-top-right-radius:22px}
+.cs-frame .c2{top:0;left:0;border-top-width:7px;border-left-width:7px;border-top-left-radius:22px}
+.cs-frame .c3{bottom:0;right:0;border-bottom-width:7px;border-right-width:7px;border-bottom-right-radius:22px}
+.cs-frame .c4{bottom:0;left:0;border-bottom-width:7px;border-left-width:7px;border-bottom-left-radius:22px}
+.cs-qr{width:clamp(220px,40vh,360px);aspect-ratio:1;background:var(--paper);border-radius:18px;padding:16px;box-sizing:content-box}
+.cs-qr svg{width:100%;height:100%;display:block}
+.cs-qr svg path{fill:var(--ink)}.cs-qr svg rect{fill:var(--paper)}
+.cs-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px}
+.cs-steps li{display:flex;align-items:center;gap:10px;font-size:clamp(15px,1.6vw,18px);font-weight:600}
+.cs-steps b{width:34px;height:34px;border-radius:50%;background:var(--egg);color:var(--on-egg);display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-size:16px;flex:none}
+.cs-bad{position:fixed;inset:0;margin:auto;height:fit-content;text-align:center;font-size:22px;padding:30px;background:var(--cotton)}
+/* آيباد بالطول: الرقم فوق والكود تحت */
+@media (orientation:portrait){
+  .cs-split{flex-direction:column}
+  .cs-numside{flex:0 0 auto;padding-bottom:28px}
+  .cs-numwrap b{font-size:clamp(100px,22vw,200px)}
+}
