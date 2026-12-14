@@ -87,7 +87,7 @@
     if (cfg && cfg.url && cfg.anonKey && window.supabase) { W.mode = "live"; W.cfg = cfg; W.api = liveApi(cfg); }
     else {
       W.mode = "demo"; W.cfg = {}; W.api = demoApi();
-      const b = document.createElement("div"); b.className = "demo-badge"; b.textContent = "وضع تجريبي";
+      const b = document.createElement("div"); b.className = "demo-badge"; b.textContent = "وضع تجريبي · البيانات في هذا المتصفح فقط";
       document.addEventListener("DOMContentLoaded", () => document.body.appendChild(b)); if (document.body) document.body.appendChild(b);
     }
     return W.api;

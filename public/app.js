@@ -292,7 +292,8 @@
   // ================= الفروع والأكواد =================
   function vBranches() {
     const b = S.branch, origin = location.origin;
-    const custUrl = origin + "/b/" + b.code, dispUrl = origin + "/d/" + b.display_token, kitUrl = origin + "/app#/kitchen", cntUrl = origin + "/c/" + b.display_token;
+    const q = WP.mode === "demo" ? "?demo=1" : ""; // روابط التجربة تبقى تجريبية وما تختلط بالحقيقية
+    const custUrl = origin + "/b/" + b.code + q, dispUrl = origin + "/d/" + b.display_token + q, kitUrl = origin + "/app" + q + "#/kitchen", cntUrl = origin + "/c/" + b.display_token + q;
     const canEdit = S.me.role !== "staff";
     $("#main").innerHTML = `
       <div class="head"><h1>الفروع والأكواد</h1><div class="tools">${branchSelectWrap()}${canEdit ? `<button id="nb" class="btn" type="button">+ فرع جديد</button>` : ""}</div></div>
