@@ -2,10 +2,10 @@
   "cleanUrls": true,
   "functions": { "api/*.js": { "maxDuration": 15 } },
   "rewrites": [
-    { "source": "/o/:token", "destination": "/o.html" },
-    { "source": "/b/:code", "destination": "/b.html" },
-    { "source": "/d/:token", "destination": "/d.html" },
-    { "source": "/app", "destination": "/app.html" }
+    { "source": "/o/:token", "destination": "/o" },
+    { "source": "/b/:code", "destination": "/b" },
+    { "source": "/d/:token", "destination": "/d" },
+    { "source": "/app/:path*", "destination": "/app" }
   ],
   "headers": [
     {
