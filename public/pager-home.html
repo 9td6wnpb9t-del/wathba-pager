@@ -1,52 +1,30 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="var(--cotton)">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تَساق بيجر: جوال عميلك يرن لما يجهز طلبه</title>
 <meta name="description" content="بيجر رقمي للمقاهي والمطاعم بدون تطبيق: العميل يمسح الكود وجواله يرن أول ما يجهز طلبه.">
+<meta name="theme-color" content="#0e0904">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="/tasaq-mark.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="/style.css">
-<style>
-/* Hallmark v2.0.0 | redesign, floor pass | theme: TASAQ brand (formerly WATHBA), kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
-/* critique: floor applied by hand without sloplint; colours and fonts tokenized, middle-dot strings, decorative dots and tracked labels removed, the drawn phone replaced by the real ready screen */
-/* answered: org accent swatches in app.js and the theme-color meta stay hex because they are stored data and meta values, not styling */
-.lp{max-width:1100px;margin:0 auto;padding:20px 22px 60px}
-.nav{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 28px var(--egg-08)}
-.nav img{height:34px}.nav b{font-size:12px;color:var(--orange-ink)}.nav .sp{margin-inline-start:auto}
-.hero{padding:64px 0 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
-.hero h1{overflow-wrap:break-word;min-width:0;font-size:clamp(44px,8vw,96px);font-weight:900;line-height:1.05}
-.hero p{font-size:19px;color:var(--ink2);max-width:520px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.ready{background:var(--orange);color:var(--ink);border-radius:var(--r-card);max-width:320px;width:100%;margin:auto;padding:34px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 40px 90px -30px var(--egg-50)}
-.ready .rv{font-size:14px;font-weight:600;opacity:.7}.ready h2{font-size:34px;font-weight:900;margin:14px 0 0}
-.ready .num{font-size:128px}.ready .pk{font-weight:600}
-.ready .cm{margin-top:26px;width:100%;border-radius:24px;background:var(--egg);color:var(--on-egg);padding:18px 12px;font-family:var(--f-head);font-size:28px;font-weight:900}
-.ready .cm small{display:block;font-family:var(--f-body);font-size:13px;font-weight:600;color:var(--on-egg2)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
-.step{background:var(--egg);color:var(--on-egg);border-radius:26px;padding:24px}
-.step .num{font-size:56px;color:var(--orange)}.step h3{font-size:22px;margin:8px 0}.step p{color:var(--on-egg2);margin:0}
-@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:36px}.steps{grid-template-columns:1fr}}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/fibres.css">
 </head>
 <body>
-<div class="lp">
-  <nav class="nav"><img src="/tasaq-logo-dark.svg" alt="تَساق"><b>PAGER</b><span class="sp"></span><a class="btn ghost" href="/app">دخول</a><a class="btn dark" href="/app">ابدأ</a></nav>
-  <section class="hero">
-    <div>
-      <h1>جوال عميلك يكفي.</h1>
-      <p>العميل يمسح الكود، وجواله يرن أول ما يجهز طلبه، بدون تطبيق.</p>
-      <div class="cta"><a class="btn primary lg" href="/app">ابدأ الحين</a><a class="btn ghost lg" href="/app?demo=1">جرّبها (تجريبي)</a></div>
-    </div>
-    <figure class="ready" role="img" aria-label="شاشة العميل لما يجهز طلبه رقم 147"><span class="rv" aria-hidden="true">مقهى تريس</span><h2 aria-hidden="true">طلبك جاهز!</h2><span class="num" aria-hidden="true">147</span><span class="pk" aria-hidden="true">تفضّل الكاونتر</span><span class="cm" aria-hidden="true">جاي!<small>يوقف الصوت ويبلّغ الكاشير</small></span></figure>
-  </section>
-  <section class="steps">
-    <div class="step"><span class="num">1</span><h3>يمسح الكود</h3><p>العميل يمسح الكود عند الكاشير ويكتب رقم طلبه.</p></div>
-    <div class="step"><span class="num">2</span><h3>تضغط «جاهز»</h3><p>من لوحة الطلبات أو شاشة المطبخ، بضغطة وحدة.</p></div>
-    <div class="step"><span class="num">3</span><h3>جواله يرن</h3><p>يرن ويهتز، ويرد «جاي!» وتعرف إنه في الطريق.</p></div>
-  </section>
+<div id="story">
+  <div id="stage">
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <header class="fnav"><a class="logo" href="/" aria-label="تَساق بيجر، الرئيسية"><svg viewBox="10 28 112 185" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4d898"/><stop offset="1" stop-color="#c8913f"/></linearGradient></defs><path fill="url(#lg)" fill-rule="evenodd" d="M54.00 130.50 L49.00 133.00 L25.00 147.83 L22.00 150.17 L17.33 155.50 L15.00 160.17 L13.83 165.17 L14.17 193.83 L25.67 182.50 L30.83 178.33 L54.33 163.83 L54.67 133.50ZM115.67 92.50 L72.17 118.33 L69.50 120.50 L67.33 124.17 L66.17 127.83 L66.00 206.67 L66.50 207.33 L67.33 206.83 L70.33 201.33 L75.50 189.50 L78.83 163.00 L80.50 157.83 L84.00 151.17 L90.83 142.67 L94.67 139.67 L111.00 129.83 L114.00 126.50 L115.67 123.33 L116.50 119.83 L116.33 93.17ZM116.33 33.67 L115.33 33.33 L23.33 88.33 L17.00 95.33 L14.17 102.83 L13.83 133.33 L14.67 133.50 L20.00 127.17 L26.67 120.67 L36.17 113.67 L95.67 77.67 L116.00 66.00 L116.67 65.00Z"/></svg><span>تَساق بيجر</span></a><nav class="flinks" aria-label="روابط"><a href="https://tasaq.net">تَساق</a><a href="https://ops.tasaq.net">التشغيل</a><a href="/app">دخول</a></nav><a class="pill dark" href="/app">ابدأ</a></header>
+    <section class="beat hero" data-beat="hero"><div class="eb"><span class="scr">تَساق بيجر</span></div><h1><span class="scr">جوال عميلك</span><span class="scr">يكفي.</span></h1><p class="fade">العميل يمسح الكود، وجواله يرن أول ما يجهز طلبه. بدون تطبيق وبدون جهاز بيجر.</p><div class="acts"><a class="pill light wipe" href="/app"><span class="disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>ابدأ الحين</a><a class="pill dark late" href="/app?demo=1">جرّبها (تجريبي)</a></div></section>
+    <section class="beat b" data-beat="b"><div class="eb"><span class="scr">الخطوة الأولى</span></div><h2><span class="scr">يمسح الكود،</span><span class="scr">ويرجع لمكانه.</span></h2><p class="fade">عند الكاشير يمسح الكود ويكتب رقم طلبه، وما يحتاج يوقف قدّام الكاونتر.</p></section>
+    <section class="beat c" data-beat="c"><div class="eb"><span class="scr">الخطوة الثانية</span></div><h2><span class="scr">تضغط «جاهز»،</span><span class="scr">وجواله يرن.</span></h2></section>
+    <section class="beat end" data-beat="end"><div class="eb"><span class="scr">الخطوة الثالثة</span></div><h2><span class="scr">يرد «جاي!»،</span><span class="scr">وتعرف إنه في الطريق.</span></h2><p class="fade">لوحة الطلبات وشاشة المطبخ وشاشة التلفزيون، كلها من جوالك أو جهازك.</p><div class="acts fade"><a class="pill light" href="/app"><span class=disc><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>ابدأ الحين</a><a class="pill dark" href="/app?demo=1">جرّبها (تجريبي)</a></div></section>
+  </div>
 </div>
+<div class="after"><footer class="foot"><span>© 2026 تَساق</span><nav aria-label="روابط قانونية"><a href="https://ops.tasaq.net/privacy.html">الخصوصية</a><a href="https://ops.tasaq.net/terms.html">الشروط</a></nav></footer></div>
+<script src="/fibres.js" defer></script>
 </body>
 </html>
