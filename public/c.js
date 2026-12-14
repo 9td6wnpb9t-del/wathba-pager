@@ -17,7 +17,7 @@
     try {
       const d = await api.getCounter(token);
       $("#conn").classList.remove("off");
-      if (!d) { $("#bad").classList.remove("hide"); return; }
+      if (!d) { ["idle", "order", "done"].forEach(v => $("#v-" + v).classList.add("hide")); $("#bad").classList.remove("hide"); return; }
       $("#bad").classList.add("hide");
       $("#venue").textContent = d.org;
       const o = d.order;
@@ -34,7 +34,7 @@
       } else if (Date.now() > doneUntil) view("idle");
     } catch (e) { $("#conn").classList.add("off"); }
   }
-  if (!token) { $("#bad").classList.remove("hide"); return; }
+  if (!token) { ["idle", "order", "done"].forEach(v => $("#v-" + v).classList.add("hide")); $("#bad").classList.remove("hide"); return; }
   WP.keepAwake();
   document.addEventListener("click", () => WP.keepAwake(), { once: true });
   load(); setInterval(load, 1500);
