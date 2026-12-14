@@ -27,6 +27,7 @@
     if (window.I18N && I18N.lang === "en") return /Failed to fetch|NetworkError|network/i.test(m) ? I18N.t("net") : I18N.t("err");
     if (/duplicate_active/.test(m)) return "هذا الرقم موجود في الطلبات الحالية";
     if (/too_soon/.test(m)) return "انتظر ثواني قبل النداء مرة ثانية";
+    if (/confirm_email|Email not confirmed|email_not_confirmed/i.test(m)) return "أكّد إيميلك من الرسالة اللي وصلتك، وبعدها سجّل دخول";
     if (/Invalid login|invalid_credentials/i.test(m)) return "البريد أو كلمة السر غير صحيحة";
     if (/already registered|already_exists/i.test(m)) return "هذا البريد مسجل، سجّل دخول";
     if (/Password should be|weak_password/i.test(m)) return "كلمة السر قصيرة (8 أحرف على الأقل)";
