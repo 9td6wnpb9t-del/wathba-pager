@@ -1,7 +1,7 @@
 /* WATHBA PAGER — الهوية: قطني 60٪ · باذنجاني 30٪ · برتقالي 10٪ */
 :root{
   --cotton:#EEEAE4; --paper:#F8F6F2; --sand:#E5E0D8; --chip:#E2DCD3; --line:#D8D1C7;
-  --egg:#3B2745; --ink:#241A28; --ink2:#4A3F4F; --mute:#6E6273; --on-egg:#EEEAE4; --on-egg2:#C9BFCD;
+  --egg:#3B2745; --ink:#241A28; --ink2:#4A3F4F; --mute:#635869; --ctrl:#877C8C; --ok-sub:#2E6A45; --flash:#FFE3D4; --on-egg:#EEEAE4; --on-egg2:#C9BFCD;
   --orange:#FF6420; --orange-ink:#A8360A;
   --ok:#256B42; --ok-bg:#DCEFE3; --ok-line:#A9D4B7;
   --warn:#9A4A0B; --warn-bg:#FBE6D2; --warn-line:#E8B48A;
@@ -27,6 +27,7 @@ button{cursor:pointer;transition:opacity .12s cubic-bezier(.2,.8,.2,1),transform
 .btn:active{transform:scale(.97);opacity:.9}
 button:active:not(:disabled){transform:scale(.98);opacity:.88}
 button:disabled{opacity:.45;cursor:not-allowed}
+[aria-busy=true]{opacity:.7;pointer-events:none}
 :focus-visible{outline:3px solid var(--egg);outline-offset:3px}
 .hide{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -48,7 +49,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 
 /* حقول */
 .field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
-.input{min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--paper);font-size:16px;width:100%}
+.input{min-height:48px;padding:0 16px;border:1px solid var(--ctrl);border-radius:var(--r-sm);background:var(--paper);font-size:16px;width:100%}
 textarea.input{padding:12px 16px;min-height:96px;resize:vertical}
 .input:focus{outline:none;border-color:var(--egg);box-shadow:0 0 0 3px rgba(59,39,69,.18)}
 .hint{font-size:13px;font-weight:400;color:var(--mute)}
@@ -69,7 +70,7 @@ textarea.input{padding:12px 16px;min-height:96px;resize:vertical}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + var(--safe-b));display:flex;align-items:center;gap:14px;background:var(--egg);color:var(--on-egg);border-radius:var(--r-pill);padding:8px 8px 8px 18px;box-shadow:0 18px 44px rgba(59,39,69,.28);z-index:50;max-width:calc(100vw - 32px)}
 .toast span{padding-inline-start:10px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .toast{width:max-content}
-.toast button{min-height:40px;padding:0 16px;border:0;border-radius:var(--r-pill);background:var(--cotton);color:var(--ink);font-weight:700;font-size:13px}
+.toast button{min-height:44px;padding:0 16px;border:0;border-radius:var(--r-pill);background:var(--cotton);color:var(--ink);font-weight:700;font-size:13px}
 
 .demo-badge{position:fixed;bottom:calc(10px + var(--safe-b));inset-inline-end:10px;background:var(--egg);color:var(--on-egg);font-size:12px;padding:4px 10px;border-radius:var(--r-pill);z-index:60;opacity:.9}
 

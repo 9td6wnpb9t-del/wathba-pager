@@ -17,7 +17,7 @@
 .side-org{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:10px;border-radius:14px;background:rgba(238,234,228,.08)}
 .side-org b{display:block;font-size:14px}.side-org small{display:block;font-size:12px;color:var(--on-egg2)}
 .side-av{width:34px;height:34px;border-radius:10px;background:rgba(238,234,228,.14);display:flex;align-items:center;justify-content:center;font-weight:700}
-.side a{text-decoration:none;color:#DCD4DF;border-radius:10px;padding:10px 12px;font-size:14px}
+.side a{text-decoration:none;color:#DCD4DF;border-radius:10px;padding:10px 12px;font-size:14px;min-height:44px;box-sizing:border-box;display:flex;align-items:center}
 @media (hover:hover) and (pointer:fine){.side a:hover{background:rgba(238,234,228,.1);color:var(--on-egg)}}
 .side a:active{background:rgba(238,234,228,.14)}
 .side a[aria-current=page]{background:var(--orange);color:var(--ink);font-weight:700}
@@ -37,7 +37,7 @@
 .kpi.ok{border-color:var(--ok-line)}.kpi.ok b{color:var(--ok)}
 
 /* شريط الإضافة */
-.addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px}
+.addbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--ctrl);border-radius:999px;padding:6px}
 .addbar input{flex:1 1 180px;min-height:52px;border:0;background:transparent;padding:0 20px;font-size:18px;min-width:0}
 .addbar input:focus{outline:none}
 .addbar:focus-within{border-color:var(--egg);box-shadow:0 0 0 3px rgba(59,39,69,.14)}

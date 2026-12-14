@@ -14,7 +14,7 @@
 .small{font-size:14px;margin:10px 0 0}
 .foot{width:100%;display:flex;flex-direction:column;align-items:center}
 .armed{width:100%;margin-top:12px;border-radius:24px;background:var(--ok-bg);color:var(--ok);padding:14px 18px;display:flex;align-items:center;gap:12px;text-align:start}
-.armed svg{width:26px;height:26px;flex:none}.armed b{display:block;font-size:17px}.armed span{display:block;font-size:14px;color:#2E6A45}
+.armed svg{width:26px;height:26px;flex:none}.armed b{display:block;font-size:17px}.armed span{display:block;font-size:14px;color:var(--ok-sub)}
 .arm{width:100%;border:0;border-radius:32px;background:var(--orange);color:var(--ink);padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .arm b{font-family:var(--f-head);font-size:24px;font-weight:900}.arm>span:last-child{font-size:15px;font-weight:500}
 .arm-ic{width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--orange);display:flex;align-items:center;justify-content:center;animation:ap 1.6s ease-in-out infinite}
@@ -24,13 +24,13 @@
 .coming span{font-family:var(--f-body);font-size:14px;font-weight:500;color:var(--on-egg2)}
 .coming:disabled{opacity:1;background:var(--ok);color:var(--paper)}.coming:disabled span{color:var(--paper)}
 body.is-ready.flash{animation:fl 1s steps(1) infinite}
-@keyframes fl{0%,49%{background:var(--accent,var(--orange))}50%,100%{background:#FFE3D4}}
+@keyframes fl{0%,49%{background:var(--accent,var(--orange))}50%,100%{background:var(--flash)}}
 #btn-game{margin-top:0}
 /* اللعبة */
 .game{position:fixed;inset:0;z-index:20;background:var(--cotton);display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + var(--safe-t)) 16px calc(16px + var(--safe-b));overflow:auto}
 .g-bar{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600}
 .g-bar .num{font-size:26px}.g-bar>span{display:flex;align-items:center;gap:6px}.g-bar .pulse{width:8px;height:8px}
-.g-bar .icon-btn{margin-inline-start:auto;width:40px;height:40px}
+.g-bar .icon-btn{margin-inline-start:auto;width:44px;height:44px}
 .g-score{width:100%;max-width:420px;display:flex;justify-content:space-between;align-items:baseline;padding:0 6px;color:var(--ink2)}
 .g-score>b{font-family:var(--f-head);font-size:22px;color:var(--ink)}.g-score .num{font-size:22px;color:var(--ink)}
 .g-wrap{position:relative;width:min(92vw,400px);aspect-ratio:1}
@@ -51,10 +51,19 @@ body.is-ready .brand{opacity:.7}
 /* التقييم */
 .q{font-size:18px;color:var(--ink2);margin:0}
 .stars{display:flex;gap:4px;margin-top:14px}
-.stars button{width:56px;height:56px;border:0;background:none;padding:0;color:var(--line)}
+.stars button{width:56px;height:56px;border:0;background:none;padding:0;color:var(--ctrl)}
 .stars button[aria-checked=true]{color:var(--orange)}
 .stars svg{width:44px;height:44px}
 .ok-msg{color:var(--ok);margin:10px 0 0}
 .note{width:100%;margin-top:12px;font-weight:500;font-size:16px;color:var(--ink2)}
-.pad-input{margin-top:18px;width:100%;max-width:300px;text-align:center;font-size:72px;min-height:110px;border:0;border-bottom:3px solid var(--line);background:transparent;border-radius:0;padding:0}
+.pad-input{margin-top:18px;width:100%;max-width:300px;text-align:center;font-size:72px;min-height:110px;border:0;border-bottom:3px solid var(--ctrl);background:transparent;border-radius:0;padding:0}
 .pad-input:focus{outline:none;border-bottom-color:var(--egg)}
+
+/* الجوال بالعرض: نصغّر الرقم عشان ما يدفع الأزرار برا الشاشة */
+@media (max-height:520px){
+  .screen{padding-top:calc(10px + var(--safe-t))}
+  .big{font-size:clamp(56px,22vh,104px)}
+  .h1.xl{font-size:34px}
+  .arm{padding:14px;flex-direction:row;justify-content:center}.arm>span:last-child{display:none}.arm-ic{width:44px;height:44px}
+  .coming{min-height:72px;font-size:28px}
+}

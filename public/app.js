@@ -134,14 +134,18 @@
     inp.focus();
     paintOrders();
   }
+  let adding = false;
   async function addOrder(num, name) {
-    $("#add-err").textContent = "";
+    if (adding) return;
+    $("#add-err").textContent = ""; adding = true;
+    const sub = $("#add button[type=submit]"); sub && sub.setAttribute("aria-busy", "true");
     try {
       const o = await api.addOrder(S.branch.id, num, name);
       $("#add-in").value = "";
       WP.toast("أُضيف الطلب " + WP.label(o), "تراجع", () => setStatus(o.id, "cancelled", true));
       load();
     } catch (e) { $("#add-err").textContent = WP.errText(e); }
+    adding = false; sub && sub.removeAttribute("aria-busy");
     $("#add-in").focus();
   }
   function paintOrders() {
@@ -185,7 +189,9 @@
     else if (b.dataset.cancel) setStatus(b.dataset.cancel, "cancelled");
     else if (b.dataset.recall) recall(b.dataset.recall);
   });
+  const busy = new Set();
   async function setStatus(id, st, silent) {
+    if (busy.has(id)) return; busy.add(id); setTimeout(() => busy.delete(id), 800);
     const o = S.orders.find(x => x.id === id); const lbl = o ? WP.label(o) : "";
     try {
       // تحديث فوري في الشاشة قبل رد الخادم
