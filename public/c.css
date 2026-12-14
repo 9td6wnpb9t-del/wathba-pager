@@ -12,28 +12,38 @@ body{background:var(--cotton);color:var(--ink);overflow:clip}
 .cs-logo{height:56px}
 .cs-ok{width:120px;height:120px;border-radius:50%;background:var(--orange);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .cs-ok svg{width:64px;height:64px}
-/* الطلب: نصف برتقالي للرقم ونصف للكود */
+/* الطلب: نصف برتقالي للرقم ونصف للكود. المقاسات تتبع الطول والعرض معاً عشان تركب على الجوال والآيباد */
 .cs-split{flex:1;display:flex;min-height:0}
-.cs-numside{flex:0 0 44%;background:var(--orange);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:calc(96px + var(--safe-t)) 44px calc(40px + var(--safe-b));min-width:0}
+.cs-numside{flex:0 0 44%;background:var(--orange);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:calc(clamp(64px,11dvh,96px) + var(--safe-t)) clamp(20px,4vw,44px) calc(clamp(16px,4dvh,40px) + var(--safe-b));min-width:0;min-height:0}
 .cs-numwrap{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
-.cs-numwrap span{font-size:clamp(18px,2.2vw,26px);font-weight:600}
-.cs-numwrap b{font-size:clamp(110px,18vw,240px);line-height:.95;letter-spacing:-.03em;overflow-wrap:break-word;min-width:0}
-.cs-numwrap b.txt{font-family:var(--f-head);font-size:clamp(44px,6.5vw,84px);line-height:1.2;letter-spacing:0}
-.cs-numside p{margin:0;font-size:clamp(17px,1.9vw,22px);font-weight:600;line-height:1.5}
-.cs-scan{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.4vh,34px);padding:28px;min-width:0}
-.cs-scan h1{font-size:clamp(32px,4.2vw,52px);font-weight:900}
-.cs-frame{position:relative;padding:clamp(18px,2.6vh,28px)}
-.cs-frame i{position:absolute;width:clamp(38px,5.5vh,56px);aspect-ratio:1;border:0 solid var(--orange)}
-.cs-frame .c1{top:0;right:0;border-top-width:7px;border-right-width:7px;border-top-right-radius:22px}
-.cs-frame .c2{top:0;left:0;border-top-width:7px;border-left-width:7px;border-top-left-radius:22px}
-.cs-frame .c3{bottom:0;right:0;border-bottom-width:7px;border-right-width:7px;border-bottom-right-radius:22px}
-.cs-frame .c4{bottom:0;left:0;border-bottom-width:7px;border-left-width:7px;border-bottom-left-radius:22px}
-.cs-qr{width:clamp(220px,40vh,360px);aspect-ratio:1;background:var(--paper);border-radius:18px;padding:16px;box-sizing:content-box}
+.cs-numwrap span{font-size:clamp(16px,min(2.2vw,3dvh),26px);font-weight:600}
+.cs-numwrap b{font-size:clamp(64px,min(18vw,30dvh),240px);line-height:.95;letter-spacing:-.03em;overflow-wrap:anywhere;min-width:0}
+.cs-numwrap b.txt{font-family:var(--f-head);font-size:clamp(32px,min(6.5vw,9dvh),84px);line-height:1.2;letter-spacing:0}
+.cs-numside p{margin:0;font-size:clamp(15px,min(1.9vw,2.8dvh),22px);font-weight:600;line-height:1.5}
+.cs-scan{flex:1;container-type:size;min-width:0;min-height:0;display:flex}
+.cs-scan-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3.4cqh,34px);padding:clamp(12px,3cqh,28px) 16px calc(clamp(12px,3cqh,28px) + var(--safe-b))}
+.cs-scan h1{font-size:clamp(24px,min(8cqw,7cqh),52px);font-weight:900;line-height:1.2}
+.cs-frame{position:relative;padding:clamp(12px,2.6cqh,28px)}
+.cs-frame i{position:absolute;width:clamp(28px,6cqh,56px);aspect-ratio:1;border:0 solid var(--orange)}
+.cs-frame .c1{top:0;right:0;border-top-width:6px;border-right-width:6px;border-top-right-radius:20px}
+.cs-frame .c2{top:0;left:0;border-top-width:6px;border-left-width:6px;border-top-left-radius:20px}
+.cs-frame .c3{bottom:0;right:0;border-bottom-width:6px;border-right-width:6px;border-bottom-right-radius:20px}
+.cs-frame .c4{bottom:0;left:0;border-bottom-width:6px;border-left-width:6px;border-bottom-left-radius:20px}
+/* الكود ياخذ أكبر مساحة تركب بعد العنوان والخطوات */
+.cs-qr{width:max(140px,min(72cqw,calc(100cqh - 250px),360px));aspect-ratio:1;background:var(--paper);border-radius:16px;padding:clamp(8px,1.8cqh,16px);box-sizing:content-box}
 .cs-qr svg{width:100%;height:100%;display:block}
 .cs-qr svg path{fill:var(--ink)}.cs-qr svg rect{fill:var(--paper)}
-.cs-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 26px}
-.cs-steps li{display:flex;align-items:center;gap:10px;font-size:clamp(15px,1.6vw,18px);font-weight:600}
-.cs-steps b{width:34px;height:34px;border-radius:50%;background:var(--egg);color:var(--on-egg);display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-size:16px;flex:none}
+.cs-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px}
+.cs-steps li{display:flex;align-items:center;gap:8px;font-size:clamp(13px,min(3.4cqw,3cqh),18px);font-weight:600;white-space:nowrap}
+.cs-steps b{width:clamp(24px,4.4cqh,34px);aspect-ratio:1;border-radius:50%;background:var(--egg);color:var(--on-egg);display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-size:clamp(12px,2.4cqh,16px);flex:none}
+@container (max-width:520px){.cs-qr{width:max(140px,min(74cqw,calc(100cqh - 270px),360px))}}
+@container (max-height:420px){.cs-steps{display:none}.cs-qr{width:max(120px,min(70cqw,calc(100cqh - 130px),360px))}}
+/* بالطول: الرقم فوق والكود تحت */
+@media (orientation:portrait){
+  .cs-split{flex-direction:column}
+  .cs-numside{flex:0 0 auto}
+  .cs-numwrap b{font-size:clamp(64px,min(26vw,14dvh),200px)}
+}
 .cs-bad{position:fixed;inset:0;margin:auto;height:fit-content;text-align:center;font-size:22px;padding:30px;background:var(--cotton)}
 /* آيباد بالطول: الرقم فوق والكود تحت */
 @media (orientation:portrait){
