@@ -81,7 +81,7 @@
     } catch (e) { S.conn = "offline"; paintConn(); }
   }
   setInterval(() => paint(true), 30000); // تحديث مدة الانتظار
-  function paintConn() { $$(".conn-dot").forEach(d => d.classList.toggle("off", S.conn === "offline")); $$(".conn-txt").forEach(t => t.textContent = S.conn === "offline" ? "انقطع الاتصال… نحاول نرجع" : "متصل"); }
+  function paintConn() { $$(".conn-txt").forEach(t => t.classList.toggle("off", S.conn === "offline")); $$(".conn-txt").forEach(t => t.textContent = S.conn === "offline" ? "انقطع الاتصال… نحاول نرجع" : "متصل"); }
 
   const isLate = o => o.status === "waiting" ? WP.mins(o.created_at) >= 7 : (o.status === "ready" && o.alert !== "coming" && WP.mins(o.ready_at) >= 5);
   const numCls = o => { const l = WP.label(o); return (/^\d{1,6}$/.test(l) ? "num n" : "num n txt"); };
@@ -101,7 +101,7 @@
   function vOrders() {
     $("#main").innerHTML = `
       <div class="head">
-        <div><h1>الطلبات</h1><span class="sub"><span class="dot conn-dot"></span><span class="conn-txt">متصل</span>${S.me.branches.length > 1 ? " · " + branchSelect() : ""}</span></div>
+        <div><h1>الطلبات</h1><span class="sub"><span class="conn-txt">متصل</span>${S.me.branches.length > 1 ? branchSelect() : ""}</span></div>
         <div class="tools">
           <button id="snd" class="btn" type="button" aria-pressed="${S.soundOn}">${ICON.vol}نبّهني بصوت</button>
           <a class="btn ghost" href="#/kitchen">شاشة المطبخ</a>
@@ -163,7 +163,7 @@
     $("#l-prep").innerHTML = prep.length ? prep.map(o => `
       <div class="ord${isLate(o) ? " late" : ""}">
         <span class="${numCls(o)}">${esc(WP.label(o))}</span>
-        <div class="meta"><span class="w">${WP.ago(o.created_at)}${isLate(o) ? " · أطول من المعتاد" : ""}</span><small>${o.source === "foodics" ? "فودكس" : o.source === "auto" ? "رقم تلقائي" : "يدوي"}</small></div>
+        <div class="meta"><span class="w">${WP.ago(o.created_at)}</span>${isLate(o) ? `<small class="late-note">أطول من المعتاد</small>` : ""}<small>${o.source === "foodics" ? "فودكس" : o.source === "auto" ? "رقم تلقائي" : "يدوي"}</small></div>
         <div class="acts">
           <button class="icon-btn" type="button" data-cancel="${o.id}" aria-label="إلغاء الطلب ${esc(WP.label(o))}">${ICON.x}</button>
           <button class="btn primary lg" type="button" data-ready="${o.id}">جاهز</button>
@@ -171,10 +171,10 @@
       </div>`).join("") : `<p class="empty">اكتب رقم الطلب واضغط «أضف».</p>`;
     $("#l-ready").innerHTML = ready.length ? ready.map(o => {
       const late = isLate(o);
-      const chip = late ? `<span class="chip late">ما وصله · نادِه</span>` : `<span class="chip ${o.alert || "sent"}">${ALERT[o.alert] || "انرسل"}</span>`;
+      const chip = late ? `<span class="chip late">ما وصله، نادِه</span>` : `<span class="chip ${o.alert || "sent"}">${ALERT[o.alert] || "انرسل"}</span>`;
       return `<div class="ord${late ? " late" : ""}">
         <span class="${numCls(o)}">${esc(WP.label(o))}</span>
-        <div class="meta">${chip}<small>جاهز من ${WP.ago(o.ready_at)} · نداء ${o.calls}</small></div>
+        <div class="meta">${chip}<small>جاهز من ${WP.ago(o.ready_at)}</small><small>نداء ${o.calls}</small></div>
         <div class="acts">
           <button class="icon-btn" type="button" data-recall="${o.id}" aria-label="نادِ ${esc(WP.label(o))} مرة ثانية">${ICON.bell}</button>
           <button class="btn ok" type="button" data-picked="${o.id}">استلم</button>
@@ -197,7 +197,7 @@
       // تحديث فوري في الشاشة قبل رد الخادم
       if (o) { o.status = st; if (st === "ready") { o.ready_at = new Date().toISOString(); o.alert = "sent"; o.calls++; } if (st === "picked") o.picked_at = new Date().toISOString(); paint(); }
       await api.setStatus(id, st);
-      if (st === "ready") { api.notify(id); WP.toast(lbl + " جاهز · انرسل التنبيه", "تراجع", () => setStatus(id, "waiting", true)); }
+      if (st === "ready") { api.notify(id); WP.toast(lbl + " جاهز، وانرسل التنبيه", "تراجع", () => setStatus(id, "waiting", true)); }
       else if (st === "picked") WP.toast(lbl + " استلم طلبه", "تراجع", () => setStatus(id, "unpick", true));
       else if (st === "cancelled" && !silent) WP.toast("انلغى الطلب " + lbl, "تراجع", () => setStatus(id, "waiting", true));
     } catch (e) { WP.toast(WP.errText(e)); }
@@ -219,9 +219,9 @@
       <div class="kitchen">
         <header class="k-head">
           <a class="icon-btn" href="#/orders" aria-label="رجوع للطلبات">${ICON.back}</a>
-          <div><h1>شاشة المطبخ</h1><small>${esc(S.me.org.name)} · ${esc(S.branch.name)}</small></div>
+          <div><h1>شاشة المطبخ</h1><small>${esc(S.me.org.name)}، ${esc(S.branch.name)}</small></div>
           <div class="tools">
-            <span class="chip" style="background:rgba(238,234,228,.12);color:var(--on-egg)"><span class="dot conn-dot"></span><span class="conn-txt">متصل</span></span>
+            <span class="chip" style="background:var(--cot-12);color:var(--on-egg)"><span class="conn-txt">متصل</span></span>
             <button id="k-snd" class="btn primary" type="button" aria-pressed="${S.soundOn}">${ICON.vol}صوت الطلبات الجديدة</button>
             <button id="k-full" class="icon-btn" type="button" aria-label="ملء الشاشة">${ICON.full}</button>
           </div>
@@ -251,7 +251,7 @@
     $("#k-ready").innerHTML = ready.length ? ready.map(o => `
       <div class="ord${isLate(o) ? " late" : ""}">
         <span class="${numCls(o)}">${esc(WP.label(o))}</span>
-        <div class="meta">${isLate(o) ? `<span class="chip late">لم يحضر · ${WP.ago(o.ready_at)}</span>` : `<span class="chip ${o.alert || "sent"}">${ALERT[o.alert] || "انرسل"}</span>`}<small>نداء ${o.calls}</small></div>
+        <div class="meta">${isLate(o) ? `<span class="chip late">لم يحضر من ${WP.ago(o.ready_at)}</span>` : `<span class="chip ${o.alert || "sent"}">${ALERT[o.alert] || "انرسل"}</span>`}<small>نداء ${o.calls}</small></div>
         <div class="acts"><button class="icon-btn" type="button" data-recall="${o.id}" aria-label="نادِ ${esc(WP.label(o))} مرة ثانية">${ICON.bell}</button><button class="btn ok" type="button" data-picked="${o.id}">تسلّم</button></div>
       </div>`).join("") : `<p class="empty">اضغط «جاهز» على الطلب، ويرن جوال العميل.</p>`;
   }
@@ -278,14 +278,14 @@
         <section class="card span2"><h2 style="font-size:16px;margin-bottom:12px">الطلبات يومياً</h2>
           ${daily.length ? `<div class="bars">${daily.map(d => `<span style="height:${Math.round(d.n / max * 100)}%" title="${d.d}: ${d.n}"></span>`).join("")}</div>` : `<p class="empty">ما فيه طلبات في هذي الفترة</p>`}</section>
         <section class="card"><h2 style="font-size:16px;margin-bottom:12px">رحلة التنبيه</h2><div style="display:flex;flex-direction:column;gap:12px">
-          ${[["انرسل", f.sent, "#6E6273"], ["وصل", f.delivered, "#2F5E9E"], ["شافه", f.seen, "#C99A00"], ["رد «جاي!»", f.coming, "#256B42"]]
-            .map(([l, v, c]) => `<div class="fun"><div class="row"><span>${l}</span><span class="muted">${pct(v, f.sent)}٪ · ${v || 0}</span></div><div class="track"><div class="fill" style="width:${pct(v, f.sent)}%;background:${c}"></div></div></div>`).join("")}
+          ${[["انرسل", f.sent, "var(--mute)"], ["وصل", f.delivered, "var(--info)"], ["شافه", f.seen, "var(--c-seen)"], ["رد «جاي!»", f.coming, "var(--ok)"]]
+            .map(([l, v, c]) => `<div class="fun"><div class="row"><span>${l}</span><span class="muted">${pct(v, f.sent)}٪ (${v || 0})</span></div><div class="track"><div class="fill" style="width:${pct(v, f.sent)}%;background:${c}"></div></div></div>`).join("")}
         </div></section>
       </div>
       <div class="grid3">
         <section class="card span2"><h2 style="font-size:16px;margin-bottom:12px">ساعات الذروة</h2>
           <div class="heat"><span></span>${hrs.map(h => `<span style="text-align:center">${h}</span>`).join("")}
-          ${dn.map((d, i) => `<span>${d}</span>` + hrs.map((_, j) => { const v = heatMap[i + "-" + j] || 0; return `<i title="${v}" style="background:${v ? "rgba(255,100,32," + (0.15 + 0.85 * v / hmax).toFixed(2) + ")" : "var(--chip)"}"></i>`; }).join("")).join("")}</div></section>
+          ${dn.map((d, i) => `<span>${d}</span>` + hrs.map((_, j) => { const v = heatMap[i + "-" + j] || 0; return `<i title="${v}" style="background:${v ? "color-mix(in srgb, var(--orange) " + Math.round(15 + 85 * v / hmax) + "%, transparent)" : "var(--chip)"}"></i>`; }).join("")).join("")}</div></section>
         <section class="card"><h2 style="font-size:16px;margin-bottom:12px">التقييمات</h2>
           ${s.rating_n ? `<div style="display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:44px">${s.rating_avg}</b><span class="muted">من ${s.rating_n} تقييم</span></div>` : `<p class="muted">ما فيه تقييمات بعد</p>`}
         </section>
@@ -317,7 +317,7 @@
         </div>
         <div id="qr" class="qr" aria-label="رمز QR لكود الفرع" role="img"></div>
       </section>
-      <div class="print-stand"><p>${esc(S.me.org.name)}</p><h1>امسح الكود<br>ويرن جوالك</h1><p>أول ما يجهز طلبك. بدون تطبيق.</p><div id="qr2" class="qr"></div><p dir="ltr" style="font-size:28px;color:#FF6420;font-weight:900">${esc(b.code)}</p></div>`;
+      <div class="print-stand"><p>${esc(S.me.org.name)}</p><h1>امسح الكود<br>ويرن جوالك</h1><p>أول ما يجهز طلبك. بدون تطبيق.</p><div id="qr2" class="qr"></div><p dir="ltr" style="font-size:28px;color:var(--orange);font-weight:900">${esc(b.code)}</p></div>`;
     drawQR("#qr", custUrl); drawQR("#qr2", custUrl);
     bindBranchSelect();
     $$("[data-copy]").forEach(x => x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.copy); WP.toast("انسخ الرابط"); } catch (e) { WP.toast("ما قدرنا ننسخ، انسخه يدوياً"); } });
@@ -341,7 +341,7 @@
   // ================= الإعدادات =================
   function vSettings() {
     const o = S.me.org, canEdit = S.me.role !== "staff";
-    const colors = ["#FF6420", "#F2B33D", "#9FD6B2", "#A9CCF5", "#E9B8D0", "#EEEAE4"];
+    const colors = ["var(--orange)", "#F2B33D", "#9FD6B2", "#A9CCF5", "#E9B8D0", "var(--cotton)"];
     $("#main").innerHTML = `
       <div class="head"><h1>الإعدادات</h1></div>
       <form id="st" class="form card" novalidate>

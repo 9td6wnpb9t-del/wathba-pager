@@ -106,7 +106,7 @@
     try { sessionStorage.removeItem("wp_demo"); } catch (e) {}
     if (demo) {
       W.mode = "demo"; W.cfg = {}; W.api = demoApi();
-      const b = document.createElement("div"); b.className = "demo-badge"; b.textContent = "وضع تجريبي · البيانات في هذا المتصفح فقط";
+      const b = document.createElement("div"); b.className = "demo-badge"; b.textContent = "وضع تجريبي: البيانات في هذا المتصفح فقط";
       if (document.body) document.body.appendChild(b); else document.addEventListener("DOMContentLoaded", () => document.body.appendChild(b));
       return W.api;
     }
@@ -116,7 +116,7 @@
       if (!cfg) await new Promise(r => setTimeout(r, 800));
     }
     if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
-      const show = () => { document.body.innerHTML = '<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:sans-serif"><h1 style="margin:0;font-size:26px">ما قدرنا نتصل بالنظام</h1><p style="margin:0;color:#6E6273">تأكد من الإنترنت وحدّث الصفحة بعد شوي.</p><button id="wp-reload" style="min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#3B2745;color:#EEEAE4;font-size:16px">حدّث الصفحة</button></div>'; document.getElementById("wp-reload").addEventListener("click", () => location.reload()); };
+      const show = () => { document.body.innerHTML = '<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:var(--f-body)"><h1 style="margin:0;font-size:26px">ما قدرنا نتصل بالنظام</h1><p style="margin:0;color:var(--mute)">تأكد من الإنترنت وحدّث الصفحة بعد شوي.</p><button id="wp-reload" style="min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--egg);color:var(--cotton);font-size:16px">حدّث الصفحة</button></div>'; document.getElementById("wp-reload").addEventListener("click", () => location.reload()); };
       if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
       throw new Error("not_configured");
     }
@@ -195,7 +195,7 @@
     const tok = () => Array.from(crypto.getRandomValues(new Uint8Array(18))).map(b => "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"[b % 64]).join("");
     const now = () => new Date().toISOString();
     const seed = () => {
-      const org = { id: uid(), name: "مقهى تجريبي", color: "#FF6420", google_url: "https://maps.google.com", rate_min: 4, alert_title: null, alert_body: null };
+      const org = { id: uid(), name: "مقهى تجريبي", color: "var(--orange)", google_url: "https://maps.google.com", rate_min: 4, alert_title: null, alert_body: null };
       const br = { id: uid(), org_id: org.id, name: "الفرع الرئيسي", code: "DEMO42", display_token: "demo-display", next_number: 101 };
       return { v: 1, user: null, org, branches: [br], orders: [], events: [], ratings: [] };
     };

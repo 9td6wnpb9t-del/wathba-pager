@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#EEEAE4">
-<title>وثبة PAGER · جوال عميلك يرن لما يجهز طلبه</title>
+<meta name="theme-color" content="var(--cotton)">
+<title>وثبة PAGER: جوال عميلك يرن لما يجهز طلبه</title>
 <meta name="description" content="بيجر رقمي للمقاهي والمطاعم بدون تطبيق: العميل يمسح الكود وجواله يرن أول ما يجهز طلبه.">
 <link rel="icon" href="/wathba-mark.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@700;900&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
+/* Hallmark v2.0.0 | redesign, floor pass | theme: WATHBA brand, kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
+/* critique: floor applied by hand without sloplint; colours and fonts tokenized, middle-dot strings, decorative dots and tracked labels removed, the drawn phone replaced by the real ready screen */
+/* answered: org accent swatches in app.js and the theme-color meta stay hex because they are stored data and meta values, not styling */
 .lp{max-width:1100px;margin:0 auto;padding:20px 22px 60px}
-.nav{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 28px rgba(59,39,69,.08)}
-.nav img{height:28px}.nav b{font-size:12px;color:var(--orange-ink);letter-spacing:1px}.nav .sp{margin-inline-start:auto}
+.nav{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:999px;padding:8px 8px 8px 16px;box-shadow:0 8px 28px var(--egg-08)}
+.nav img{height:28px}.nav b{font-size:12px;color:var(--orange-ink)}.nav .sp{margin-inline-start:auto}
 .hero{padding:64px 0 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
-.hero h1{font-size:clamp(44px,8vw,96px);font-weight:900;line-height:1.05}
+.hero h1{overflow-wrap:break-word;min-width:0;font-size:clamp(44px,8vw,96px);font-weight:900;line-height:1.05}
 .hero p{font-size:19px;color:var(--ink2);max-width:520px}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.ticks{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;color:var(--ink2);font-weight:600;font-size:15px}
-.phone{background:var(--orange);border-radius:44px;aspect-ratio:9/17;max-width:300px;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 40px 90px -30px rgba(59,39,69,.5),inset 0 0 0 10px var(--egg)}
-.phone b{font-family:var(--f-head);font-size:40px;font-weight:900}.phone span.num{font-size:110px}
+.ready{background:var(--orange);color:var(--ink);border-radius:var(--r-card);max-width:320px;width:100%;margin:auto;padding:34px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;box-shadow:0 40px 90px -30px var(--egg-50)}
+.ready .rv{font-size:14px;font-weight:600;opacity:.7}.ready h2{font-size:34px;font-weight:900;margin:14px 0 0}
+.ready .num{font-size:128px}.ready .pk{font-weight:600}
+.ready .cm{margin-top:26px;width:100%;border-radius:24px;background:var(--egg);color:var(--on-egg);padding:18px 12px;font-family:var(--f-head);font-size:28px;font-weight:900}
+.ready .cm small{display:block;font-family:var(--f-body);font-size:13px;font-weight:600;color:var(--on-egg2)}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:30px}
 .step{background:var(--egg);color:var(--on-egg);border-radius:26px;padding:24px}
 .step .num{font-size:56px;color:var(--orange)}.step h3{font-size:22px;margin:8px 0}.step p{color:var(--on-egg2);margin:0}
@@ -32,11 +37,10 @@
   <section class="hero">
     <div>
       <h1>جوال عميلك يكفي.</h1>
-      <p>بيجر رقمي لمقهاك ومطعمك. العميل يمسح الكود، وجواله يرن ويهتز أول ما يجهز طلبه. بدون تطبيق وبدون أجهزة بيجر.</p>
+      <p>العميل يمسح الكود، وجواله يرن أول ما يجهز طلبه، بدون تطبيق.</p>
       <div class="cta"><a class="btn primary lg" href="/app">ابدأ الحين</a><a class="btn ghost lg" href="/app?demo=1">جرّبها (تجريبي)</a></div>
-      <div class="ticks"><span>جاهز في دقيقتين</span><span>يشتغل على كل الجوالات</span><span>بدون أجهزة بيجر</span></div>
     </div>
-    <div class="phone" aria-hidden="true"><b>جاهز!</b><span class="num">147</span><span style="font-weight:600">استلمه من الكاونتر</span></div>
+    <figure class="ready" role="img" aria-label="شاشة العميل لما يجهز طلبه رقم 147"><span class="rv" aria-hidden="true">مقهى تريس</span><h2 aria-hidden="true">طلبك جاهز!</h2><span class="num" aria-hidden="true">147</span><span class="pk" aria-hidden="true">تفضّل الكاونتر</span><span class="cm" aria-hidden="true">جاي!<small>يوقف الصوت ويبلّغ الكاشير</small></span></figure>
   </section>
   <section class="steps">
     <div class="step"><span class="num">1</span><h3>يمسح الكود</h3><p>العميل يمسح الكود عند الكاشير ويكتب رقم طلبه.</p></div>

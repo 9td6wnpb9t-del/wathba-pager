@@ -1,4 +1,7 @@
-body{background:var(--egg);color:var(--on-egg);overflow:hidden}
+/* Hallmark v2.0.0 | redesign, floor pass | theme: WATHBA brand, kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
+/* critique: floor applied by hand without sloplint; colours and fonts tokenized, middle-dot strings, decorative dots and tracked labels removed, the drawn phone replaced by the real ready screen */
+/* answered: org accent swatches in app.js and the theme-color meta stay hex because they are stored data and meta values, not styling */
+body{background:var(--egg);color:var(--on-egg);overflow:clip}
 .tv{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:2.2vh;padding:3vh 2.8vw}
 .tv-top{display:flex;align-items:center;gap:1.2vw}
 .tv-venue{font-family:var(--f-head);font-weight:900;font-size:3.6vh}
@@ -13,7 +16,7 @@ body{background:var(--egg);color:var(--on-egg);overflow:hidden}
 .tv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6vh}
 .tv-grid .t{height:19vh;border-radius:3vh;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:13vh}
 .tv-grid .t.new{background:var(--orange);animation:fl 1.2s ease-in-out 6}
-@keyframes fl{0%,100%{background:var(--orange)}50%{background:#FF8F5C}}
+@keyframes fl{0%,100%{background:var(--orange)}50%{background:var(--flash-tv)}}
 .tv-grid .t.txt{font-size:6vh}
 .tv-list{display:flex;flex-direction:column;gap:1.4vh}
 .tv-list .p{font-size:7vh;color:var(--mute)}
@@ -21,5 +24,5 @@ body{background:var(--egg);color:var(--on-egg);overflow:hidden}
 .tv-ticker{display:flex;align-items:center;gap:1.2vw;background:var(--orange);color:var(--ink);border-radius:999px;padding:1.6vh 2vw;font-family:var(--f-head);font-weight:900;font-size:3.2vh}
 .tv-ticker svg{width:3.6vh;height:3.6vh}
 .tv-ticker img{margin-inline-start:auto;height:3.2vh}
-.tv-start{position:fixed;inset:auto 0 12vh;margin:auto;width:fit-content;min-height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--cotton);color:var(--ink);font-weight:700;font-size:20px;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+.tv-start{position:fixed;inset:auto 0 12vh;margin:auto;width:fit-content;min-height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--cotton);color:var(--ink);font-weight:700;font-size:20px;box-shadow:0 18px 44px var(--scrim)}
 .tv-bad{position:fixed;inset:0;margin:auto;height:fit-content;text-align:center;font-size:3vh;background:var(--egg);padding:4vh}

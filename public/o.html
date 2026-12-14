@@ -27,7 +27,7 @@
     <div class="center grow">
       <span class="muted lbl">رقم طلبك</span>
       <span id="w-num" class="num big"></span>
-      <span id="w-state" class="state hide" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span>يتحضّر</span>
+      <span id="w-state" class="state hide" role="status" aria-live="polite">يتحضّر</span>
     </div>
     <div class="foot">
       <button id="btn-arm" class="arm" type="button">
@@ -35,7 +35,7 @@
         <b>اضغط هنا عشان يرن جوالك</b>
         <span>بنسمّعك الصوت مرة للتجربة</span>
       </button>
-      <p id="arm-hint" class="muted small">ارفع صوت جوالك · بدون تطبيق</p>
+      <p id="arm-hint" class="muted small">ارفع صوت جوالك، وما تحتاج تطبيق</p>
       <div id="armed-box" class="hide" style="width:100%">
         <button id="btn-game" class="btn dark lg block" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17c0-3 2-4 4-4h6c2 0 3-1 3-3s-1-3-3-3H9"/><circle cx="17.5" cy="17" r="2.5"/></svg>
@@ -65,10 +65,10 @@
   <section id="game" class="game hide" aria-label="لعبة الثعبان">
     <div class="g-bar">
       <b id="g-num" class="num"></b>
-      <span><span class="pulse" aria-hidden="true"></span>يتحضّر · بنقطع اللعبة أول ما يجهز</span>
+      <span>يتحضّر، وبنقطع اللعبة أول ما يجهز</span>
       <button id="g-close" class="icon-btn" type="button" aria-label="اقفل اللعبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <div class="g-score"><b>الثعبان</b><span>النقاط <b id="g-pts" class="num">0</b> · أفضل <span id="g-best">0</span></span></div>
+    <div class="g-score"><b>الثعبان</b><span class="g-nums"><span>النقاط <b id="g-pts" class="num">0</b></span><span>أفضل <span id="g-best">0</span></span></span></div>
     <div class="g-wrap"><canvas id="g-cv" width="340" height="340"></canvas><button id="g-start" class="g-start" type="button">ابدأ</button></div>
     <div class="g-pad">
       <span></span><button type="button" data-d="up" aria-label="فوق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><span></span>
