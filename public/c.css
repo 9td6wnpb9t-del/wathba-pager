@@ -1,4 +1,4 @@
-/* Hallmark v2.0.0 | redesign, floor pass | theme: WATHBA brand, kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
+/* Hallmark v2.0.0 | redesign, floor pass | theme: TASAQ brand (formerly WATHBA), kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
 /* critique: floor applied by hand without sloplint; colours and fonts tokenized, middle-dot strings, decorative dots and tracked labels removed, the drawn phone replaced by the real ready screen */
 /* answered: org accent swatches in app.js and the theme-color meta stay hex because they are stored data and meta values, not styling */
 body{background:var(--cotton);color:var(--ink);overflow:clip}

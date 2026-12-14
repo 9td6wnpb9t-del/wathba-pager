@@ -1,4 +1,4 @@
-/* Hallmark v2.0.0 | redesign, floor pass | theme: WATHBA brand, kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
+/* Hallmark v2.0.0 | redesign, floor pass | theme: TASAQ brand (formerly WATHBA), kept by request (cotton 60, eggplant 30, papaya 10; Alexandria and IBM Plex Sans Arabic) | genre: playful | signature: the ready screen and its big order number | deal: manual, skill references unavailable */
 /* critique: floor applied by hand without sloplint; colours and fonts tokenized, middle-dot strings, decorative dots and tracked labels removed, the drawn phone replaced by the real ready screen */
 /* answered: org accent swatches in app.js and the theme-color meta stay hex because they are stored data and meta values, not styling */
 .screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:calc(24px + var(--safe-t)) 24px calc(22px + var(--safe-b));max-width:480px;margin:0 auto}
@@ -43,7 +43,7 @@ body.is-ready.flash{animation:fl 1.1s ease-in-out infinite}
 .g-pad button{border:0;border-radius:18px;background:var(--chip);color:var(--ink);display:flex;align-items:center;justify-content:center}
 .g-pad svg{width:24px;height:24px}
 .link{background:none;border:0;min-height:44px;padding:0 8px;margin-top:4px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:inherit}
-.brand{height:18px;margin-top:16px;opacity:.6}
+.brand{height:24px;margin-top:16px;opacity:.6}
 /* حالة جاهز: الشاشة كلها بلون المحل */
 body.is-ready{background:var(--accent,var(--orange))}
 body.is-ready .venue{color:var(--ink)}
