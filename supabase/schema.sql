@@ -86,6 +86,13 @@ create table if not exists public.ratings (
   at timestamptz not null default now()
 );
 
+-- أسرار يقرأها الخادم فقط (مثل مفاتيح الإشعارات). لا صلاحية لأي مستخدم عليها
+create table if not exists public.app_secrets (
+  k text primary key,
+  v text not null,
+  created_at timestamptz not null default now()
+);
+
 -- ===================== الصلاحيات (RLS) =====================
 alter table public.orgs enable row level security;
 alter table public.branches enable row level security;
@@ -94,6 +101,7 @@ alter table public.orders enable row level security;
 alter table public.order_events enable row level security;
 alter table public.push_subs enable row level security;
 alter table public.ratings enable row level security;
+alter table public.app_secrets enable row level security;
 
 create or replace function public.my_orgs() returns setof uuid
 language sql stable security definer set search_path = public as $$
@@ -114,7 +122,8 @@ drop policy if exists ratings_read on public.ratings;
 create policy ratings_read on public.ratings for select to authenticated using (org_id in (select public.my_orgs()));
 -- push_subs: لا قراءة لأحد من المتصفح (الخادم فقط بمفتاح الخدمة)
 
-revoke all on public.orgs, public.branches, public.members, public.orders, public.order_events, public.push_subs, public.ratings from anon;
+revoke all on public.orgs, public.branches, public.members, public.orders, public.order_events, public.push_subs, public.ratings, public.app_secrets from anon;
+revoke all on public.app_secrets from authenticated;
 revoke insert, update, delete on public.orgs, public.branches, public.members, public.orders, public.order_events, public.push_subs, public.ratings from authenticated;
 grant select on public.orgs, public.branches, public.members, public.orders, public.order_events, public.ratings to authenticated;
 

@@ -1,6 +1,7 @@
 // يرسل تنبيه "طلبك جاهز" لجوال العميل. يستدعيه الموظف بعد ضغط «جاهز» أو «نادِه»
 const { call, userFromReq, readBody, send } = require("./_sb");
 const wp = require("./_webpush");
+const { getVapid } = require("./_vapid");
 const ok = v => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 
 module.exports = async (req, res) => {
@@ -15,7 +16,7 @@ module.exports = async (req, res) => {
     const mem = await call("GET", "/rest/v1/members?org_id=eq." + o.org_id + "&user_id=eq." + user.id + "&select=role");
     if (!mem.length) return send(res, 403, { error: "forbidden" });
     if (o.status !== "ready") return send(res, 409, { error: "not_ready" });
-    const env = { pub: process.env.VAPID_PUBLIC, priv: process.env.VAPID_PRIVATE, subject: process.env.VAPID_SUBJECT || "mailto:admin@example.com" };
+    let env; try { env = await getVapid(); } catch (e) { env = {}; }
     if (!env.pub || !env.priv) return send(res, 200, { sent: 0, reason: "push_not_configured" });
     const subs = await call("GET", "/rest/v1/push_subs?order_id=eq." + o.id + "&select=id,endpoint,p256dh,auth");
     const label = o.number || o.name;
