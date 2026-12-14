@@ -17,9 +17,10 @@
     const t = document.createElement("div");
     t.className = "toast"; t.setAttribute("role", "status");
     t.innerHTML = "<span>" + W.esc(text) + "</span>" + (action ? "<button type='button'>" + W.esc(action) + "</button>" : "");
-    if (action) t.querySelector("button").onclick = () => { t.remove(); onAction && onAction(); };
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), ms || 6000);
+    const bye = () => { if (!t.isConnected) return; t.classList.add("out"); setTimeout(() => t.remove(), 220); };
+    if (action) t.querySelector("button").onclick = () => { bye(); onAction && onAction(); };
+    setTimeout(bye, ms || 6000);
   };
   W.errText = e => {
     const m = String((e && (e.message || e.error_description || e.msg)) || e || "");

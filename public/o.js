@@ -89,7 +89,7 @@
     $("#coming-hint").textContent = saidComing ? "الكاشير عرف إنك جاي" : "يوقف الصوت ويبلّغ الكاشير";
   }
   $("#btn-coming").onclick = async () => {
-    saidComing = true; WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash"); setComingUi();
+    saidComing = true; WP.sound.stop(); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} flashTitle(false); document.body.classList.remove("flash"); setComingUi();
     try { await api.ack(token, "coming"); } catch (e) {}
   };
 

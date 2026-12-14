@@ -23,11 +23,11 @@
 .coming{width:100%;min-height:120px;border:0;border-radius:32px;background:var(--egg);color:var(--on-egg);font-family:var(--f-head);font-size:34px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .coming span{font-family:var(--f-body);font-size:14px;font-weight:500;color:var(--on-egg2)}
 .coming:disabled{opacity:1;background:var(--ok);color:var(--paper)}.coming:disabled span{color:var(--paper)}
-body.is-ready.flash{animation:fl 1s steps(1) infinite}
-@keyframes fl{0%,49%{background:var(--accent,var(--orange))}50%,100%{background:var(--flash)}}
+body.is-ready.flash{animation:fl 1.1s ease-in-out infinite}
+@keyframes fl{0%,100%{background:var(--accent,var(--orange))}50%{background:var(--flash)}}
 #btn-game{margin-top:0}
 /* اللعبة */
-.game{position:fixed;inset:0;z-index:20;background:var(--cotton);display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + var(--safe-t)) 16px calc(16px + var(--safe-b));overflow:auto}
+.game{animation:sheet-in .38s cubic-bezier(.2,.9,.25,1) both;position:fixed;inset:0;z-index:20;background:var(--cotton);display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(14px + var(--safe-t)) 16px calc(16px + var(--safe-b));overflow:auto}
 .g-bar{width:100%;max-width:420px;display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 14px;font-size:14px;font-weight:600}
 .g-bar .num{font-size:26px}.g-bar>span{display:flex;align-items:center;gap:6px}.g-bar .pulse{width:8px;height:8px}
 .g-bar .icon-btn{margin-inline-start:auto;width:44px;height:44px}
@@ -67,3 +67,8 @@ body.is-ready .brand{opacity:.7}
   .arm{padding:14px;flex-direction:row;justify-content:center}.arm>span:last-child{display:none}.arm-ic{width:44px;height:44px}
   .coming{min-height:72px;font-size:28px}
 }
+
+.game.closing{animation:sheet-out .24s cubic-bezier(.4,0,1,1) both}
+@keyframes sheet-in{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sheet-out{to{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){body.is-ready.flash{background:var(--accent,var(--orange))}}

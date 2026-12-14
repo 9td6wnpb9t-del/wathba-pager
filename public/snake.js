@@ -79,7 +79,9 @@
     close() {
       if (!open) return;
       open = false; alive = false; clearInterval(timer);
-      $("#game").classList.add("hide"); document.body.style.overflow = "";
+      const el = $("#game"); el.classList.add("closing");
+      setTimeout(() => { el.classList.add("hide"); el.classList.remove("closing"); }, 240);
+      document.body.style.overflow = "";
       onExit && onExit();
     },
     get isOpen() { return open; }
