@@ -53,8 +53,11 @@
     const lbl = o.number || o.name || "";
     $("#w-num").textContent = lbl; $("#r-num").textContent = lbl;
     $("#w-num").setAttribute("aria-label", "رقم الطلب " + lbl); $("#r-num").setAttribute("aria-label", "رقم الطلب " + lbl);
-    $("#w-num").style.fontSize = lbl.length > 4 ? "clamp(48px,14vw,72px)" : "";
-    $("#r-num").style.fontSize = lbl.length > 4 ? "clamp(48px,14vw,72px)" : "";
+    // الأرقام كبيرة دائماً، والأسماء أصغر حسب طولها
+    const isNum = /^\d{1,6}$/.test(lbl);
+    const fs = isNum ? (lbl.length > 4 ? "clamp(80px,26vw,120px)" : "") : (lbl.length > 12 ? "clamp(30px,9vw,40px)" : "clamp(40px,12vw,60px)");
+    $("#w-num").style.fontSize = fs; $("#r-num").style.fontSize = fs;
+    $("#w-num").classList.toggle("txt", !isNum); $("#r-num").classList.toggle("txt", !isNum);
     document.documentElement.style.setProperty("--accent", o.color || "#FF6420");
     const isReady = o.status === "ready";
     document.body.classList.toggle("is-ready", isReady);
@@ -112,10 +115,20 @@
     show("done");
   };
 
+  // شريط صغير لو انقطع النت، عشان العميل يعرف إن الصفحة ما تتحدّث
+  let fails = 0;
+  function netBar(on) {
+    let b = document.getElementById("net-bar");
+    if (on && !b) { b = document.createElement("div"); b.id = "net-bar"; b.className = "net-bar"; b.setAttribute("role", "status"); b.textContent = "انقطع الاتصال… نحاول نرجع"; document.body.appendChild(b); }
+    if (!on && b) b.remove();
+  }
+  window.addEventListener("online", () => tick());
+
   // المتابعة: كل 2.5 ثانية والصفحة ظاهرة، و6 ثواني وهي بالخلفية
   async function tick() {
     clearTimeout(timer);
-    try { render(await api.getOrder(token)); } catch (e) { /* انقطاع مؤقت: نكمل */ }
+    try { render(await api.getOrder(token)); fails = 0; netBar(false); }
+    catch (e) { fails++; if (fails >= 2) netBar(true); }
     if (!last || last.status === "waiting" || last.status === "ready") timer = setTimeout(tick, document.visibilityState === "visible" ? 2500 : 6000);
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { tick(); if (armed) WP.keepAwake(); } });

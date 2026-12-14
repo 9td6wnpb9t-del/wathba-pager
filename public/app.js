@@ -84,7 +84,7 @@
   function paintConn() { $$(".conn-dot").forEach(d => d.classList.toggle("off", S.conn === "offline")); $$(".conn-txt").forEach(t => t.textContent = S.conn === "offline" ? "انقطع الاتصال… نحاول نرجع" : "متصل"); }
 
   const isLate = o => o.status === "waiting" ? WP.mins(o.created_at) >= 7 : (o.status === "ready" && o.alert !== "coming" && WP.mins(o.ready_at) >= 5);
-  const numCls = o => (WP.label(o).length > 4 ? "num n txt" : "num n");
+  const numCls = o => { const l = WP.label(o); return (/^\d{1,6}$/.test(l) ? "num n" : "num n txt"); };
 
   // ================= التوجيه =================
   window.addEventListener("hashchange", route);

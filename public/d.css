@@ -1,5 +1,5 @@
 body{background:var(--egg);color:var(--on-egg);overflow:hidden}
-.tv{height:100vh;display:flex;flex-direction:column;gap:2.2vh;padding:3vh 2.8vw}
+.tv{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:2.2vh;padding:3vh 2.8vw}
 .tv-top{display:flex;align-items:center;gap:1.2vw}
 .tv-venue{font-family:var(--f-head);font-weight:900;font-size:3.6vh}
 .tv-sub{font-size:2.4vh;color:var(--on-egg2)}
