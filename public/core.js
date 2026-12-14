@@ -78,18 +78,26 @@
   // ---------- الاتصال ----------
   let readyP = null;
   W.init = () => readyP || (readyP = (async () => {
-    const forceDemo = /[?&]demo=1/.test(location.search) || sessionStorage.getItem("wp_demo") === "1";
-    if (forceDemo) sessionStorage.setItem("wp_demo", "1");
-    let cfg = null;
-    if (!forceDemo) {
-      try { const r = await fetch("/api/config", { cache: "no-store" }); if (r.ok) cfg = await r.json(); } catch (e) {}
-    }
-    if (cfg && cfg.url && cfg.anonKey && window.supabase) { W.mode = "live"; W.cfg = cfg; W.api = liveApi(cfg); }
-    else {
+    // التجربة فقط لما يكون الرابط فيه ?demo=1 (ما ينحفظ في المتصفح)
+    const demo = /[?&]demo=1/.test(location.search);
+    try { sessionStorage.removeItem("wp_demo"); } catch (e) {}
+    if (demo) {
       W.mode = "demo"; W.cfg = {}; W.api = demoApi();
       const b = document.createElement("div"); b.className = "demo-badge"; b.textContent = "وضع تجريبي · البيانات في هذا المتصفح فقط";
-      document.addEventListener("DOMContentLoaded", () => document.body.appendChild(b)); if (document.body) document.body.appendChild(b);
+      if (document.body) document.body.appendChild(b); else document.addEventListener("DOMContentLoaded", () => document.body.appendChild(b));
+      return W.api;
     }
+    let cfg = null;
+    for (let i = 0; i < 3 && !cfg; i++) {
+      try { const r = await fetch("/api/config", { cache: "no-store" }); if (r.ok) cfg = await r.json(); } catch (e) {}
+      if (!cfg) await new Promise(r => setTimeout(r, 800));
+    }
+    if (!cfg || !cfg.url || !cfg.anonKey || !window.supabase) {
+      const show = () => { document.body.innerHTML = '<div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:sans-serif"><h1 style="margin:0;font-size:26px">ما قدرنا نتصل بالنظام</h1><p style="margin:0;color:#6E6273">تأكد من الإنترنت وحدّث الصفحة بعد شوي.</p><button id="wp-reload" style="min-height:48px;padding:0 22px;border:0;border-radius:999px;background:#3B2745;color:#EEEAE4;font-size:16px">حدّث الصفحة</button></div>'; document.getElementById("wp-reload").addEventListener("click", () => location.reload()); };
+      if (document.body) show(); else document.addEventListener("DOMContentLoaded", show);
+      throw new Error("not_configured");
+    }
+    W.mode = "live"; W.cfg = cfg; W.api = liveApi(cfg);
     return W.api;
   })());
 

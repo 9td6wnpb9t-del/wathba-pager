@@ -20,7 +20,7 @@
       const t = await api.claim(code, n);
       if (!t) { $("#e").textContent = "ما لقينا طلب بهذا الرقم. تأكد من الرقم أو انتظر ثواني وجرّب."; $("#go").disabled = false; return; }
       WP.sound.unlock(); // نفتح الصوت من الحين بما إن العميل ضغط
-      location.replace("/o/" + t);
+      location.replace("/o/" + t + (WP.mode === "demo" ? "?demo=1" : ""));
     } catch (e) { $("#e").textContent = WP.errText(e); $("#go").disabled = false; }
   };
 })();

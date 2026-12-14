@@ -25,7 +25,7 @@
         if (!shown || shown.token !== o.token) {
           shown = o;
           $("#num").textContent = o.label; $("#num").classList.toggle("txt", String(o.label).length > 4);
-          drawQR(location.origin + "/o/" + o.token);
+          drawQR(location.origin + "/o/" + o.token + (WP.mode === "demo" ? "?demo=1" : ""));
         }
         doneUntil = 0; view("order");
       } else if (shown) {
