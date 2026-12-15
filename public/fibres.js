@@ -157,8 +157,8 @@ void fanSetup(float id,out vec4 A,out vec4 B,out vec4 C,out float tgt,out float 
 }
 vec3 fanPos(float s,float L,vec4 A,vec4 B,vec4 C,float tgt,float az){
   if(uStem.z>0.){ if(s<=uStem.z) return vec3(mix(uStem.xy,uOrigin,s/uStem.z),0.); s-=uStem.z; }
-  vec2 p=uOrigin; float z=0.; float ds=s/20.;
-  for(int i=0;i<20;i++){
+  vec2 p=uOrigin; float z=0.; float ds=s/14.;
+  for(int i=0;i<14;i++){
     float th=fanTheta((float(i)+.5)*ds,L,A,B,tgt);
     vec2 d=vec2(-cos(th),sin(th));
     p+=vec2(d.x*cos(az),d.y)*ds; z+=abs(d.x)*sin(az)*ds*.6;
@@ -166,10 +166,15 @@ vec3 fanPos(float s,float L,vec4 A,vec4 B,vec4 C,float tgt,float az){
   if(C.w<uLens) z+=3.2*smoothstep(0.,1.,s/L);
   return vec3(p,z);
 }
+vec3 fanDir(float s,float L,vec4 A,vec4 B,float tgt,float az){
+  if(uStem.z>0.){ if(s<=uStem.z) return vec3(normalize(uOrigin-uStem.xy+1e-6),0.); s-=uStem.z; }
+  float th=fanTheta(s,L,A,B,tgt); vec2 d=vec2(-cos(th),sin(th));
+  return vec3(d.x*cos(az),d.y,abs(d.x)*sin(az)*.6);
+}
 `;
 const VS_STRAND = `#version 300 es
 precision highp float;
-uniform mat4 uVP; uniform vec2 uRes; uniform float uDPR,uMir,uN,uFill,uAlpha,uWidth,uFocus,uDof,uHH; uniform int uMode;
+uniform mat4 uVP; uniform vec2 uRes; uniform float uDPR,uMir,uN,uFill,uAlpha,uWidth,uFocus,uDof,uHH,uSeg; uniform int uMode;
 uniform vec2 uAnchor,uC; uniform float uCen,uBLen,uR,uRoll,uHour,uTwist,uSnap,uTube,uBYaw,uH;
 uniform vec2 uPath[16]; uniform vec4 uTubeX; uniform vec2 uTubeO;
 uniform vec4 uIris;
@@ -214,14 +219,15 @@ vec3 irisPos(float u,float id,vec4 A){
 }
 void main(){
   float id=float(gl_InstanceID); int vid=gl_VertexID;
-  float u=float(vid/2)/96.; float side=float(vid%2)*2.-1.; float du=1./96.;
+  float u=float(vid/2)/uSeg; float side=float(vid%2)*2.-1.; float du=1./uSeg;
+  if(id>=uN*uFill){ gl_Position=vec4(2.,2.,2.,1.); vX=vec2(0.); vA=0.; vCol=vec3(0.); vCore=0.; return; }
   vec4 A,B,C; float tgt=0.,az=0.;
   vec3 P0,P1,P2; float a=uAlpha; vec3 col; float core=1.;
   if(uMode==0){
     fanSetup(id,A,B,C,tgt,az);
     float L=uLen*(.82+.36*B.z);
     float sh=(uStem.z+L)*uReveal;
-    P0=fanPos(max(u-du,0.)*sh,L,A,B,C,tgt,az); P1=fanPos(u*sh,L,A,B,C,tgt,az); P2=fanPos(min(u+du,1.)*sh,L,A,B,C,tgt,az);
+    P1=fanPos(u*sh,L,A,B,C,tgt,az); vec3 D3=fanDir(u*sh,L,A,B,tgt,az)*.02; P0=P1-D3; P2=P1+D3;
     a*=smoothstep(1.,.94,u)*step(.0001,uReveal);
     float wx=uWall.x+(C.w-.5)*.035*uHW;
     a*=mix(1.,uWall.y,uWall.w*smoothstep(wx+uWall.z,wx-uWall.z,P1.x));
@@ -286,9 +292,20 @@ void main(){
     vec4 D=h4(id+113.);
     float L=uLen*(.82+.36*B.z); float sh=(uStem.z+L)*uReveal;
     float wx=uWall.x+(C.w-.5)*.035*uHW-.008*2.*uHW;
-    vec3 prev=fanPos(0.,L,A,B,C,tgt,az), P=vec3(0.); float sc=-1.; float sp=0.;
-    for(int i=1;i<=28;i++){ float s=float(i)/28.*sh; vec3 cur=fanPos(s,L,A,B,C,tgt,az);
-      if(cur.x<wx){ float f=(prev.x-wx)/max(prev.x-cur.x,1e-5); P=mix(prev,cur,f); sc=mix(sp,s,f); break; } prev=cur; sp=s; }
+    vec3 P=vec3(0.); float sc=-1.;
+    if(id<uN*uFill){
+      float st=uStem.z; float fl=max(sh-st,0.);
+      vec2 p=uOrigin; float z=0.; float ds=fl/32.;
+      if(st>0.&&sh<=st) ds=0.;
+      for(int i=0;i<32;i++){
+        float s0=float(i)*ds;
+        float th=fanTheta(s0+.5*ds,L,A,B,tgt); vec2 d=vec2(-cos(th),sin(th));
+        vec2 np=p+vec2(d.x*cos(az),d.y)*ds; float nz=z+abs(d.x)*sin(az)*ds*.6;
+        if(np.x<wx&&ds>0.){ float f=(p.x-wx)/max(p.x-np.x,1e-5); P=vec3(mix(p,np,f),mix(z,nz,f)); sc=st+s0+f*ds; break; }
+        p=np; z=nz;
+      }
+      if(sc>=0.&&C.w<uLens) P.z+=3.2*smoothstep(0.,1.,(sc-st)/L);
+    }
     if(sc<0.||id>=uN*uFill){ gl_Position=vec4(2.,2.,2.,1.); vQ=q; vA=0.; vSoft=1.; return; }
     if(D.x>=.62){ float s2=max(sc-(.04+D.y*.25)*L,0.); P=fanPos(s2,L,A,B,C,tgt,az); a*=pow(.5+.5*sin(uTime*(1.5+2.*D.z)+D.w*40.),4.); }
     else P.x+=(D.y-.5)*.012*uHW;
@@ -358,18 +375,22 @@ function tex(w, h) {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
   return { t, f, w, h };
 }
+const LEVELS = [{ dpr: 1.6, seg: 96, count: 1 }, { dpr: 1.2, seg: 72, count: .8 }, { dpr: .95, seg: 56, count: .6 }, { dpr: .75, seg: 44, count: .45 }];
+const coarse = matchMedia("(pointer: coarse)").matches;
+let qi = coarse ? 1 : 0, Q = LEVELS[qi];
 let W = 0, H = 0, DPR = 1, HH = 6 * Math.tan(15 * Math.PI / 180), HW = HH, portrait = false, K = 1;
 let lastW = 0, lastH = 0;
 function resize() {
   const vw = innerWidth, vh = innerHeight;
-  if (vw === lastW && Math.abs(vh - lastH) < 160 && lastH) return;
+  if (vw === lastW && Math.abs(vh - lastH) < 160 && lastH && !resize.force) return;
+  resize.force = false;
   lastW = vw; lastH = vh;
   portrait = vw <= 820 || vw / vh < 1;
   K = 0.22 * vh;
   story.style.height = (18 * K + vh) + "px";
   document.documentElement.style.setProperty("--vh", vh + "px");
   if (!gl) return;
-  DPR = Math.min(devicePixelRatio || 1, 1.6);
+  DPR = Math.min(devicePixelRatio || 1, Q.dpr);
   W = Math.max(2, Math.round(vw * DPR)); H = Math.max(2, Math.round(vh * DPR));
   cv.width = W; cv.height = H;
   HW = HH * vw / vh;
@@ -408,15 +429,18 @@ function fanU(p, F) {
 }
 function drawStrands(mode, n, vp, time, set) {
   const p = P.strand; gl.useProgram(p); common(p, vp, time);
-  gl.uniform1i(L(p, "uMode"), mode); gl.uniform1f(L(p, "uHH"), HH);
+  gl.uniform1i(L(p, "uMode"), mode); gl.uniform1f(L(p, "uHH"), HH); gl.uniform1f(L(p, "uSeg"), Q.seg);
   set(p);
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 194, n);
+  gl.uniform1f(L(p, "uN"), Math.round(n * Q.count));
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (Q.seg + 1), Math.round(n * Q.count));
 }
 function drawSprites(mode, n, vp, time, set) {
   const p = P.sprite; gl.useProgram(p); common(p, vp, time);
   gl.uniform1i(L(p, "uMode"), mode);
   set(p);
-  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+  const m = mode === 2 ? Math.round(n * Q.count) : n;
+  if (mode === 2) gl.uniform1f(L(p, "uN"), m);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, m);
 }
 function pass(p, target, set) {
   gl.useProgram(p);
@@ -444,7 +468,7 @@ function render(time, ti, tau) {
 
   /* bokeh */
   const bk = I.bokeh(ti) * S.bokehOut(tau);
-  if (bk > .002) drawSprites(0, 30, base, time, p => { gl.uniform1f(L(p, "uSeed"), 3.1); gl.uniform1f(L(p, "uAlpha"), bk); gl.uniform1f(L(p, "uScroll"), tau - 3.2); });
+  if (bk > .002) drawSprites(0, 30, base, time, p => { gl.uniform1f(L(p, "uSeed"), 3.1); gl.uniform1f(L(p, "uAlpha"), (bk) / Math.sqrt(Q.count)); gl.uniform1f(L(p, "uScroll"), tau - 3.2); });
 
   /* hero fan */
   const hA = S.hA(tau);
@@ -460,11 +484,11 @@ function render(time, ti, tau) {
     };
     drawStrands(0, 300, vp, time, p => {
       fanU(p, F);
-      gl.uniform1f(L(p, "uAlpha"), .34 * hA); gl.uniform1f(L(p, "uWidth"), 1.25);
+      gl.uniform1f(L(p, "uAlpha"), (.34 * hA) / Math.sqrt(Q.count)); gl.uniform1f(L(p, "uWidth"), 1.25);
       gl.uniform1f(L(p, "uFocus"), 6 - dol * .9); gl.uniform1f(L(p, "uDof"), 1.1);
     });
     const wb = S.wallBeads(tau) * settle * hA;
-    if (wb > .002) drawSprites(2, 300, vp, time, p => { fanU(p, F); gl.uniform1f(L(p, "uAlpha"), wb); gl.uniform1f(L(p, "uBeadScale"), pr ? .75 : 1); });
+    if (wb > .002) drawSprites(2, 300, vp, time, p => { fanU(p, F); gl.uniform1f(L(p, "uAlpha"), (wb) / Math.sqrt(Q.count)); gl.uniform1f(L(p, "uBeadScale"), pr ? .75 : 1); });
   }
 
   /* line, node and brush */
@@ -483,14 +507,14 @@ function render(time, ti, tau) {
     };
     drawStrands(0, 460, base, time, p => {
       fanU(p, F);
-      gl.uniform1f(L(p, "uAlpha"), .3 * bA); gl.uniform1f(L(p, "uWidth"), S.bW(tau) * .6);
+      gl.uniform1f(L(p, "uAlpha"), (.3 * bA) / Math.sqrt(Q.count)); gl.uniform1f(L(p, "uWidth"), S.bW(tau) * .6);
       gl.uniform1f(L(p, "uFocus"), 6 + S.bFoc(tau)); gl.uniform1f(L(p, "uDof"), 1.0);
     });
     const nb = S.w2beads(tau) * w2 * bA;
-    if (nb > .002) drawSprites(2, 300, base, time, p => { fanU(p, F); gl.uniform1f(L(p, "uAlpha"), nb); gl.uniform1f(L(p, "uBeadScale"), pr ? .75 : 1); });
+    if (nb > .002) drawSprites(2, 300, base, time, p => { fanU(p, F); gl.uniform1f(L(p, "uAlpha"), (nb) / Math.sqrt(Q.count)); gl.uniform1f(L(p, "uBeadScale"), pr ? .75 : 1); });
     const ng = S.node(tau) * bA;
     if (ng > .002) drawSprites(1, 1, base, time, p => {
-      gl.uniform1f(L(p, "uSeed"), 0); gl.uniform1f(L(p, "uAlpha"), ng * 1.6);
+      gl.uniform1f(L(p, "uSeed"), 0); gl.uniform1f(L(p, "uAlpha"), (ng * 1.6) / Math.sqrt(Q.count));
       gl.uniform3f(L(p, "uGlowP"), wx(nx), wy(ny), 0); gl.uniform1f(L(p, "uGlowS"), 70);
     });
   }
@@ -514,7 +538,7 @@ function render(time, ti, tau) {
       gl.uniform2fv(L(p, "uPath"), pts);
       gl.uniform2f(L(p, "uTubeO"), 0, wy(pr ? .4 : .5));
       gl.uniform4f(L(p, "uTubeX"), S.tScale(tau) * sc, S.tZ(tau), -S.tDx(tau) * HW * .5, S.tTilt(tau));
-      gl.uniform1f(L(p, "uAlpha"), .5 * beA); gl.uniform1f(L(p, "uWidth"), S.beW(tau) * .5 * (1 - .2 * hour));
+      gl.uniform1f(L(p, "uAlpha"), (.5 * beA) / Math.sqrt(Q.count)); gl.uniform1f(L(p, "uWidth"), S.beW(tau) * .5 * (1 - .2 * hour));
       gl.uniform1f(L(p, "uFocus"), 6 + S.beFoc(tau)); gl.uniform1f(L(p, "uDof"), .9);
     });
   }
@@ -526,7 +550,7 @@ function render(time, ti, tau) {
     drawStrands(2, 720, base, time, p => {
       gl.uniform1f(L(p, "uSeed"), .29); gl.uniform1f(L(p, "uN"), 720); gl.uniform1f(L(p, "uFill"), 1);
       gl.uniform4f(L(p, "uIris"), S.ri(tau) * sc, S.ro(tau) * sc, S.iTilt(tau), wy(pr ? .3 : S.iY(tau)));
-      gl.uniform1f(L(p, "uAlpha"), .3 * iA); gl.uniform1f(L(p, "uWidth"), 1.1);
+      gl.uniform1f(L(p, "uAlpha"), (.3 * iA) / Math.sqrt(Q.count)); gl.uniform1f(L(p, "uWidth"), 1.1);
       gl.uniform1f(L(p, "uFocus"), 6); gl.uniform1f(L(p, "uDof"), .5);
     });
   }
@@ -541,7 +565,7 @@ function render(time, ti, tau) {
 
 /* ---------- الحلقة ---------- */
 const t0 = performance.now();
-let sSm = 0, last = t0, introDone = false;
+let sSm = 0, last = t0, ema = 16, slowN = 0;
 const nav = document.querySelector(".fnav");
 const vhpx = () => innerHeight;
 function frame(now) {
@@ -592,7 +616,12 @@ function frame(now) {
   }
 
   const visible = top < innerHeight && story.getBoundingClientRect().bottom > 0;
-  if (gl && visible && !document.hidden) render(RM ? 0 : (now - t0) / 1000, ti, tau);
+  if (gl && visible && !document.hidden) {
+    render(RM ? 0 : (now - t0) / 1000, ti, tau);
+    /* adaptive quality: if frames run slow for about a second, step down once (never back up, so it does not flicker) */
+    if (dt > 0 && dt < 100) { ema = ema * .93 + dt * .07; slowN = ema > 21 ? slowN + 1 : 0; }
+    if (slowN > 45 && qi < LEVELS.length - 1) { qi++; Q = LEVELS[qi]; slowN = 0; ema = 16; resize.force = true; resize(); }
+  }
   requestAnimationFrame(frame);
 }
 addEventListener("resize", resize);
