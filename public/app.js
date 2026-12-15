@@ -28,10 +28,13 @@
     catch (er) { $("#a-err").textContent = String(er.message) === "confirm_email" ? "افتح بريدك وأكّد الحساب، بعدها سجّل دخول" : WP.errText(er); }
     $("#a-go").disabled = false;
   };
+  if (WP.mode === "demo" && $("#ob-code")) { $("#ob-code").closest("label").remove(); }   /* التجربة ما تحتاج كود */
   $("#ob-form").onsubmit = async e => {
     e.preventDefault();
     const name = $("#ob-name").value.trim(); if (!name) { $("#ob-err").textContent = "اكتب اسم المحل"; return; }
-    try { await api.createOrg(name, $("#ob-branch").value.trim()); await boot(); } catch (er) { $("#ob-err").textContent = WP.errText(er); }
+    const code = $("#ob-code") ? $("#ob-code").value.trim() : "";
+    if (WP.mode !== "demo" && $("#ob-code") && code.replace(/[^A-Za-z0-9]/g, "").length < 16) { $("#ob-err").textContent = "اكتب كود التفعيل كامل، تلقاه في رسالة تَساق"; return; }
+    try { await api.createOrg(name, $("#ob-branch").value.trim(), code); await boot(); } catch (er) { $("#ob-err").textContent = WP.errText(er); }
   };
   $("#logout").onclick = async () => { await api.signOut(); location.hash = ""; location.reload(); };
 

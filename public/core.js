@@ -25,6 +25,14 @@
   W.errText = e => {
     const m = String((e && (e.message || e.error_description || e.msg)) || e || "");
     if (window.I18N && I18N.lang === "en") return /Failed to fetch|NetworkError|network/i.test(m) ? I18N.t("net") : I18N.t("err");
+    if (/code_invalid/.test(m)) return "كود التفعيل غير صحيح. تأكد منه وجرّب مرة ثانية";
+    if (/code_used/.test(m)) return "هذا الكود مستخدم للبيجر من قبل";
+    if (/code_wrong_system/.test(m)) return "هذا الكود ما يشمل البيجر";
+    if (/code_expired/.test(m)) return "انتهت صلاحية هذا الكود";
+    if (/code_canceled/.test(m)) return "هذا الكود ملغي";
+    if (/code_suspended/.test(m)) return "هذا الكود موقوف مؤقتاً";
+    if (/code_rate/.test(m)) return "محاولات كثيرة بكود غير صحيح. انتظر ربع ساعة وجرّب";
+    if (/already_member|already_linked/.test(m)) return "حسابك مربوط بمحل من قبل";
     if (/duplicate_active/.test(m)) return "هذا الرقم موجود في الطلبات الحالية";
     if (/too_soon/.test(m)) return "انتظر ثواني قبل النداء مرة ثانية";
     if (/confirm_email|Email not confirmed|email_not_confirmed/i.test(m)) return "أكّد إيميلك من الرسالة اللي وصلتك، وبعدها سجّل دخول";
@@ -152,7 +160,12 @@
         ]);
         return { org, branches: branches || [], role: m[0].role, email: s.session.user.email };
       },
-      createOrg: (name, branch) => rpc("create_org", { p_name: name, p_branch: branch }),
+      /* إنشاء المحل صار بكود تفعيل من تَساق: الخادم يتحقق من الكود عند المنصة ثم ينشئ المحل */
+      async createOrg(name, branch, code) {
+        const { data: s } = await sb.auth.getSession(); if (!s.session) throw new Error("login");
+        const r = await fetch("/api/activate", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.session.access_token }, body: JSON.stringify({ name, branch, code }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "server"); return true;
+      },
       addBranch: name => rpc("add_branch", { p_name: name }),
       rotateDisplay: id => rpc("rotate_display", { p_branch: id }),
       updateOrg: f => rpc("update_org", { p_name: f.name, p_color: f.color, p_google: f.google_url, p_rate_min: f.rate_min, p_title: f.alert_title, p_body: f.alert_body }),
