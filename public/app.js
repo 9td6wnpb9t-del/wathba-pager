@@ -3,7 +3,7 @@
   "use strict";
   const { $, $$, esc } = WP;
   const api = await WP.init();
-  const S = { me: null, branch: null, orders: [], unsub: null, conn: "pending", soundOn: localStorage.getItem("wp_sound") === "1", prevAlerts: {}, pollT: null, view: null, nameMode: false };
+  const S = { me: null, branch: null, orders: [], unsub: null, conn: "pending", soundOn: localStorage.getItem("wp_sound") === "1", prevAlerts: {}, knownIds: null, lastKAlert: 0, pollT: null, view: null, nameMode: false };
   const ICON = {
     bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -78,12 +78,25 @@
         });
       }
       S.prevAlerts = {}; list.forEach(o => { S.prevAlerts[o.id] = o.alert; });
+      // شاشة المطبخ: طلب جديد يرن على طول
+      const fresh = S.knownIds ? list.filter(o => o.status === "waiting" && !S.knownIds.has(o.id)) : [];
+      S.knownIds = new Set(list.map(o => o.id));
+      if (fresh.length) kitchenAlert(true);
       S.orders = list;
       if (S.conn !== "online" && WP.mode === "live") { S.conn = "online"; paintConn(); }
       paint();
     } catch (e) { S.conn = "offline"; paintConn(); }
   }
   setInterval(() => paint(true), 30000); // تحديث مدة الانتظار
+  // صوت المطبخ يتكرر كل ٤٥ ثانية ما دام فيه طلبات ما تسلّمت (قيد التحضير أو جاهزة)
+  const K_REPEAT = 45000;
+  function kitchenAlert(now) {
+    if (S.view !== "kitchen" || !S.soundOn) return;
+    if (!now && Date.now() - S.lastKAlert < K_REPEAT - 1000) return;
+    if (!S.orders.some(o => o.status === "waiting" || o.status === "ready") && !now) return;
+    S.lastKAlert = Date.now(); WP.sound.unlock(); WP.sound.beep("kitchen");
+  }
+  setInterval(() => kitchenAlert(false), 5000);
   function paintConn() { $$(".conn-txt").forEach(t => t.classList.toggle("off", S.conn === "offline")); $$(".conn-txt").forEach(t => t.textContent = S.conn === "offline" ? "انقطع الاتصال… نحاول نرجع" : "متصل"); }
 
   const isLate = o => o.status === "waiting" ? WP.mins(o.created_at) >= 7 : (o.status === "ready" && o.alert !== "coming" && WP.mins(o.ready_at) >= 5);
@@ -225,17 +238,19 @@
           <div><h1>شاشة المطبخ</h1><small>${esc(S.me.org.name)}، ${esc(S.branch.name)}</small></div>
           <div class="tools">
             <span class="chip" style="background:var(--cot-12);color:var(--on-egg)"><span class="conn-txt">متصل</span></span>
-            <button id="k-snd" class="btn primary" type="button" aria-pressed="${S.soundOn}">${ICON.vol}صوت الطلبات الجديدة</button>
+            <button id="k-snd" class="btn primary" type="button" aria-pressed="${S.soundOn}">${ICON.vol}صوت التنبيه</button>
             <button id="k-full" class="icon-btn" type="button" aria-label="ملء الشاشة">${ICON.full}</button>
           </div>
         </header>
         <div class="k-body">
-          <section class="k-prep"><div class="col-h"><h2 style="font-size:26px">قيد التحضير</h2><span id="kc-prep" class="num">0</span></div><p class="muted" style="margin:0">اضغط على الطلب أول ما يجهز، ويرن جوال العميل</p><div id="k-grid" class="k-grid"></div></section>
+          <section class="k-prep"><div class="col-h"><h2 style="font-size:26px">قيد التحضير</h2><span id="kc-prep" class="num">0</span></div><p class="muted" style="margin:0">اضغط على الطلب أول ما يجهز، ويرن جوال العميل. صوت التنبيه يتكرر كل ٤٥ ثانية لين تتسلّم كل الطلبات.</p><div id="k-grid" class="k-grid"></div></section>
           <section class="k-ready"><div class="col-h"><h2 style="font-size:26px;color:var(--ok)">جاهز</h2><span id="kc-ready" class="num" style="color:var(--ok)">0</span></div><div id="k-ready"></div></section>
         </div>
       </div>`;
     paintConn();
-    $("#k-snd").onclick = () => { S.soundOn = !S.soundOn; localStorage.setItem("wp_sound", S.soundOn ? "1" : "0"); $("#k-snd").setAttribute("aria-pressed", String(S.soundOn)); if (S.soundOn) { WP.sound.unlock(); WP.sound.beep("soft"); } };
+    $("#k-snd").onclick = () => { S.soundOn = !S.soundOn; localStorage.setItem("wp_sound", S.soundOn ? "1" : "0"); $("#k-snd").setAttribute("aria-pressed", String(S.soundOn)); if (S.soundOn) { WP.sound.unlock(); WP.sound.beep("kitchen"); S.lastKAlert = Date.now(); } };
+    // المتصفح ما يسمح بالصوت قبل أول لمسة: أول ضغطة على الشاشة تفتحه
+    document.addEventListener("pointerdown", () => WP.sound.unlock(), { once: true });
     $("#k-full").onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
     WP.keepAwake();
     paintKitchen();

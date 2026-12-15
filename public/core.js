@@ -84,6 +84,7 @@
       setup();
       const t0 = ctx.currentTime + 0.03;
       if (kind === "soft") { note(880, t0, 0.12, 0.35, "sine"); note(1175, t0 + 0.16, 0.16, 0.35, "sine"); return 0.4; }
+      if (kind === "kitchen") { note(660, t0, 0.16, 0.85, "triangle"); note(880, t0 + 0.2, 0.16, 0.85, "triangle"); note(1175, t0 + 0.4, 0.3, 0.85, "triangle"); return 0.75; }
       if (kind === "chime") { note(784, t0, 0.18, 0.6, "sine"); note(1047, t0 + 0.2, 0.3, 0.6, "sine"); return 0.55; }
       // النغمة القوية
       for (let i = 0; i < 4; i++) note(2100, t0 + i * 0.12, 0.07, 0.9);
