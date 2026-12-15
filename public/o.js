@@ -15,7 +15,6 @@
     $("#btn-arm").classList.toggle("hide", armed);
     $("#arm-hint").classList.toggle("hide", armed);
     $("#armed-box").classList.toggle("hide", !armed);
-    $("#w-state").classList.toggle("hide", !armed);
     const canPush = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && WP.cfg.vapidPublic && Notification.permission !== "denied";
     $("#btn-push").classList.toggle("hide", !(armed && canPush && Notification.permission !== "granted"));
   }

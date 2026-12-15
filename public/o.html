@@ -31,7 +31,11 @@
     <div class="center grow">
       <span class="muted lbl" data-t="your_number">رقم طلبك</span>
       <span id="w-num" class="num big"></span>
-      <span id="w-state" class="state hide" role="status" aria-live="polite" data-t="preparing">يتحضّر</span>
+      <ol class="steps" data-t-aria="steps_aria" aria-label="مراحل طلبك">
+        <li class="done"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span data-t="step_got">استلمنا طلبك</span></li>
+        <li class="now" aria-current="step"><i aria-hidden="true"></i><span data-t="preparing">يتحضّر</span></li>
+        <li><i aria-hidden="true"></i><span data-t="step_ready">جاهز</span></li>
+      </ol>
     </div>
     <div class="foot">
       <button id="btn-arm" class="arm" type="button">

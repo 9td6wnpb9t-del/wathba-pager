@@ -103,3 +103,16 @@ body.is-ready .lang{background:var(--cot-14)}
 #v-done .links{max-width:420px}
 /* أسهم اللعبة ثابتة الاتجاه في العربي والإنجليزي */
 .g-pad{direction:rtl}
+/* مراحل الطلب: استلمنا ← يتحضّر ← جاهز */
+.steps{list-style:none;margin:26px 0 0;padding:0;display:flex;align-items:flex-start;width:100%;max-width:340px}
+.steps li{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mute);line-height:1.35}
+.steps li:not(:first-child)::before{content:"";position:absolute;top:13px;inset-inline-start:-50%;width:100%;height:3px;border-radius:2px;background:var(--line)}
+.steps li.now::before{background:var(--accent,var(--orange))}
+.steps i{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;background:var(--paper);border:2px solid var(--line);display:flex;align-items:center;justify-content:center}
+.steps .done,.steps .now{color:var(--ink)}
+.steps .now{font-weight:700}
+.steps .done i{background:var(--accent,var(--orange));border-color:var(--accent,var(--orange));color:var(--ink)}
+.steps .done svg{width:14px;height:14px}
+.steps .now i{border:3px solid var(--accent,var(--orange));box-shadow:0 0 0 6px color-mix(in srgb,var(--accent,var(--orange)) 22%,transparent)}
+.steps .now i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent,var(--orange));animation:pl 1.4s ease-in-out infinite}
+@media (max-height:520px){.steps{margin-top:10px}}

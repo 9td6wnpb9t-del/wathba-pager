@@ -262,7 +262,7 @@
   // ================= التحليلات =================
   async function vAnalytics(days) {
     days = days || +(sessionStorage.getItem("wp_days") || 30);
-    $("#main").innerHTML = `<div class="head"><h1>التحليلات</h1><div class="tools">${branchSelectWrap()}<div class="seg" style="min-width:260px">${[1, 7, 30].map(d => `<button type="button" data-days="${d}" aria-selected="${d === days}">${d === 1 ? "اليوم" : d + " يوم"}</button>`).join("")}</div></div></div><p class="muted">لحظة…</p>`;
+    $("#main").innerHTML = `<div class="head"><h1>التحليلات</h1><div class="tools">${branchSelectWrap()}<div class="seg" style="min-width:320px">${[1, 7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-selected="${d === days}">${d === 1 ? "اليوم" : d + " يوم"}</button>`).join("")}</div><button id="xp" class="btn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>تصدير Excel</button></div></div><p class="muted">لحظة…</p>`;
     bindBranchSelect();
     $$("[data-days]").forEach(b => b.onclick = () => { sessionStorage.setItem("wp_days", b.dataset.days); vAnalytics(+b.dataset.days); });
     let s; try { s = await api.stats(S.branch.id, days); } catch (e) { $("#main p.muted").textContent = WP.errText(e); return; }
@@ -295,6 +295,32 @@
       </div>`;
     bindBranchSelect();
     $$("[data-days]").forEach(b => b.onclick = () => { sessionStorage.setItem("wp_days", b.dataset.days); vAnalytics(+b.dataset.days); });
+    $("#xp").disabled = false;
+    $("#xp").onclick = () => exportStats(s, days);
+  }
+  // تصدير التحليلات كملف يفتحه Excel (CSV بترميز UTF-8 عشان العربي يطلع صح)
+  function exportStats(s, days) {
+    const f = s.funnel || {};
+    const cell = v => { let t = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+    const rows = [
+      ["البند", "القيمة"],
+      ["الفرع", S.branch.name],
+      ["الفترة", days === 1 ? "اليوم" : "آخر " + days + " يوم"],
+      ["الطلبات", s.orders || 0],
+      ["متوسط التحضير (دقيقة:ثانية)", WP.mmss(s.avg_prep)],
+      ["الاستلام بعد التنبيه (دقيقة:ثانية)", WP.mmss(s.avg_pickup)],
+      ["ما استلموا", s.not_picked || 0],
+      ["انرسل التنبيه", f.sent || 0], ["وصل التنبيه", f.delivered || 0], ["شاف التنبيه", f.seen || 0], ["رد «جاي!»", f.coming || 0],
+      ["متوسط التقييم", s.rating_n ? s.rating_avg : ""], ["عدد التقييمات", s.rating_n || 0],
+      [],
+      ["التاريخ", "عدد الطلبات"]
+    ].concat((s.daily || []).map(d => [d.d, d.n]));
+    const csv = "\ufeff" + rows.map(r => r.map(cell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "tasaq-report-" + new Date().toISOString().slice(0, 10) + "-" + days + "d.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   const branchSelectWrap = () => S.me.branches.length > 1 ? branchSelect() : "";
 

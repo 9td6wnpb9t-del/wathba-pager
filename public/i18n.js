@@ -5,7 +5,7 @@
     ar: {
       title_order: "طلبك", loading: "لحظة…",
       missing_h: "ما لقينا الطلب", missing_p: "الرابط قديم أو غير صحيح. اسأل الكاشير.",
-      your_number: "رقم طلبك", preparing: "يتحضّر",
+      your_number: "رقم طلبك", preparing: "يتحضّر", step_got: "استلمنا طلبك", step_ready: "جاهز", steps_aria: "مراحل طلبك",
       arm_b: "اضغط هنا عشان يرن جوالك", arm_s: "بنسمّعك الصوت مرة للتجربة", arm_hint: "ارفع صوت جوالك، وما تحتاج تطبيق",
       game_btn: "العب الثعبان وأنت تنتظر", armed_b: "جوالك بيرن أول ما يجهز", armed_s: "خلّ الصفحة مفتوحة، حتى لو الجوال على الصامت",
       push: "نبّهني حتى لو قفلت الجوال", from: "من {venue}",
@@ -26,7 +26,7 @@
     en: {
       title_order: "Your order", loading: "One moment…",
       missing_h: "We couldn't find your order", missing_p: "This link is old or wrong. Please ask the cashier.",
-      your_number: "Your order number", preparing: "Being prepared",
+      your_number: "Your order number", preparing: "Being prepared", step_got: "Order received", step_ready: "Ready", steps_aria: "Your order steps",
       arm_b: "Tap here so your phone rings", arm_s: "We'll play the sound once as a test", arm_hint: "Turn your volume up. No app needed.",
       game_btn: "Play Snake while you wait", armed_b: "Your phone will ring when it's ready", armed_s: "Keep this page open, even on silent",
       push: "Notify me even if I lock my phone", from: "From {venue}",
