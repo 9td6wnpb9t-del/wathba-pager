@@ -345,7 +345,7 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="print" class="btn dark lg" type="button">اطبع الستاند</button></div>
         </div>
       </section>
-      <div class="print-stand"><p>${esc(S.me.org.name)}</p><h1>امسح الكود<br>ويرن جوالك</h1><p>أول ما يجهز طلبك. بدون تطبيق.</p><div id="qr2" class="qr"></div><p dir="ltr" style="font-size:28px;color:var(--orange);font-weight:900">${esc(b.code)}</p></div>`;
+      <div class="print-stand"><p>${esc(S.me.org.name)}</p><h1>امسح الكود<br>ويرن جوالك</h1><p>أول ما يجهز طلبك. بدون تطبيق.</p><div id="qr2" class="qr"></div><p dir="ltr" style="font-size:28px;color:var(--orange);font-weight:900">${esc(b.code)}</p><img class="stand-brand" src="/tasaq-logo-light.svg" alt="تَساق بيجر"></div>`;
     [["#q-cust", custUrl], ["#q-cnt", cntUrl], ["#q-disp", dispUrl], ["#q-kit", kitUrl], ["#qr2", custUrl]].forEach(([sel, u]) => drawQR(sel, u));
     bindBranchSelect();
     $$("[data-copy]").forEach(x => x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.copy); WP.toast("انسخ الرابط"); } catch (e) { WP.toast("ما قدرنا ننسخ، انسخه يدوياً"); } });

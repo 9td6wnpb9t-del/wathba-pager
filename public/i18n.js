@@ -3,7 +3,7 @@
   "use strict";
   const D = {
     ar: {
-      title_order: "طلبك", loading: "لحظة…",
+      title_order: "طلبك، تَساق بيجر", loading: "لحظة…",
       missing_h: "ما لقينا الطلب", missing_p: "الرابط قديم أو غير صحيح. اسأل الكاشير.",
       your_number: "رقم طلبك", preparing: "يتحضّر", step_got: "استلمنا طلبك", step_ready: "جاهز", steps_aria: "مراحل طلبك",
       arm_b: "اضغط هنا عشان يرن جوالك", arm_s: "بنسمّعك الصوت مرة للتجربة", arm_hint: "ارفع صوت جوالك، وما تحتاج تطبيق",
@@ -19,12 +19,12 @@
       rate_msg: "يسعدنا! ساعدنا بتقييم في قوقل", rate_note: "وش اللي نقدر نحسّنه؟", google: "قيّمنا في قوقل ماب", send: "أرسل للمحل", rate_tip: "اضغط على النجوم",
       done_h: "شكراً لك", done_p: "نشوفك قريب", cancel_h: "انلغى الطلب", cancel_p: "لو فيه خطأ، كلّم الكاشير.",
       net: "انقطع الاتصال… نحاول نرجع", lang_aria: "اللغة",
-      b_title: "تابع طلبك", b_h: "وش رقم طلبك؟", b_sub: "تلقاه على الإيصال", b_label: "رقم الطلب", b_go: "تابع طلبي",
+      b_title: "تابع طلبك، تَساق بيجر", b_h: "وش رقم طلبك؟", b_sub: "تلقاه على الإيصال", b_label: "رقم الطلب", b_go: "تابع طلبي",
       b_note: "بدون تطبيق. جوالك يرن أول ما يجهز.", b_badcode: "الكود غير صحيح. اسأل الكاشير.", b_empty: "اكتب رقم الطلب",
       b_notfound: "ما لقينا طلب بهذا الرقم. تأكد من الرقم أو انتظر ثواني وجرّب.", err: "صار خطأ. جرّب مرة ثانية."
     },
     en: {
-      title_order: "Your order", loading: "One moment…",
+      title_order: "Your order, TASAQ Pager", loading: "One moment…",
       missing_h: "We couldn't find your order", missing_p: "This link is old or wrong. Please ask the cashier.",
       your_number: "Your order number", preparing: "Being prepared", step_got: "Order received", step_ready: "Ready", steps_aria: "Your order steps",
       arm_b: "Tap here so your phone rings", arm_s: "We'll play the sound once as a test", arm_hint: "Turn your volume up. No app needed.",
@@ -40,7 +40,7 @@
       rate_msg: "Glad you liked it! Help us with a Google review", rate_note: "What could we do better?", google: "Review us on Google Maps", send: "Send to the shop", rate_tip: "Tap the stars",
       done_h: "Thank you", done_p: "See you soon", cancel_h: "This order was cancelled", cancel_p: "If this is a mistake, please talk to the cashier.",
       net: "Connection lost… reconnecting", lang_aria: "Language",
-      b_title: "Track your order", b_h: "What's your order number?", b_sub: "It's on your receipt", b_label: "Order number", b_go: "Track my order",
+      b_title: "Track your order, TASAQ Pager", b_h: "What's your order number?", b_sub: "It's on your receipt", b_label: "Order number", b_go: "Track my order",
       b_note: "No app needed. Your phone rings when it's ready.", b_badcode: "This code is wrong. Please ask the cashier.", b_empty: "Enter your order number",
       b_notfound: "No order with this number. Check it, or wait a few seconds and try again.", err: "Something went wrong. Please try again."
     }
