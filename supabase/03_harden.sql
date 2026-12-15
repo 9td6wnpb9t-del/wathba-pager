@@ -11,7 +11,8 @@ alter default privileges in schema public revoke truncate, trigger, references o
 create or replace function public.tg_freeze_org() returns trigger
 language plpgsql set search_path = public as $$
 begin
-  if new.org_id is distinct from old.org_id then
+  -- يمنع النقل من منشأة لمنشأة. يسمح بتعبئته أول مرة، وبتفريغه لما تنحذف المنشأة (on delete set null)
+  if old.org_id is not null and new.org_id is not null and new.org_id is distinct from old.org_id then
     raise exception 'org_id is immutable on %', tg_table_name using errcode = '42501';
   end if;
   return new;
