@@ -337,20 +337,27 @@
           <h2 style="font-size:20px">${esc(b.name)}</h2>
           <p class="muted" style="margin:0">اطبع الكود وحطه عند الكاشير. العميل يمسحه ويكتب رقم طلبه، وجواله يرن أول ما يجهز.</p>
           <div style="display:flex;align-items:center;gap:10px"><span class="muted">كود الفرع</span><span class="num code-big" dir="ltr">${esc(b.code)}</span></div>
-          <div class="linkrow"><b>رابط العميل</b><code>${esc(custUrl)}</code><button class="btn" type="button" data-copy="${esc(custUrl)}">نسخ</button></div>
-          <div class="linkrow"><b>شاشة العميل (آيباد عند الكاشير)</b><code>${esc(cntUrl)}</code><button class="btn" type="button" data-copy="${esc(cntUrl)}">نسخ</button><a class="btn" href="${esc(cntUrl)}" target="_blank" rel="noopener">افتح</a></div>
+          ${linkRow("q-cust", "رابط العميل", custUrl)}
+          ${linkRow("q-cnt", "شاشة العميل (آيباد عند الكاشير)", cntUrl)}
           <p class="hint" style="margin:-4px 4px 0">كل طلب تضيفه يطلع له كود على هذي الشاشة، العميل يمسحه ويفتح طلبه بدون ما يكتب الرقم.</p>
-          <div class="linkrow"><b>شاشة الانتظار (تلفزيون)</b><code>${esc(dispUrl)}</code><button class="btn" type="button" data-copy="${esc(dispUrl)}">نسخ</button><a class="btn" href="${esc(dispUrl)}" target="_blank" rel="noopener">افتح</a>${canEdit ? `<button id="rot" class="btn ghost" type="button">غيّر الرابط</button>` : ""}</div>
-          <div class="linkrow"><b>شاشة المطبخ (آيباد)</b><code>${esc(kitUrl)}</code><button class="btn" type="button" data-copy="${esc(kitUrl)}">نسخ</button></div>
+          ${linkRow("q-disp", "شاشة الانتظار (تلفزيون)", dispUrl, canEdit ? `<button id="rot" class="btn ghost" type="button">غيّر الرابط</button>` : "")}
+          ${linkRow("q-kit", "شاشة المطبخ (آيباد)", kitUrl)}
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="print" class="btn dark lg" type="button">اطبع الستاند</button></div>
         </div>
-        <div id="qr" class="qr" aria-label="رمز QR لكود الفرع" role="img"></div>
       </section>
       <div class="print-stand"><p>${esc(S.me.org.name)}</p><h1>امسح الكود<br>ويرن جوالك</h1><p>أول ما يجهز طلبك. بدون تطبيق.</p><div id="qr2" class="qr"></div><p dir="ltr" style="font-size:28px;color:var(--orange);font-weight:900">${esc(b.code)}</p></div>`;
-    drawQR("#qr", custUrl); drawQR("#qr2", custUrl);
+    [["#q-cust", custUrl], ["#q-cnt", cntUrl], ["#q-disp", dispUrl], ["#q-kit", kitUrl], ["#qr2", custUrl]].forEach(([sel, u]) => drawQR(sel, u));
     bindBranchSelect();
     $$("[data-copy]").forEach(x => x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.copy); WP.toast("انسخ الرابط"); } catch (e) { WP.toast("ما قدرنا ننسخ، انسخه يدوياً"); } });
-    $("#print").onclick = () => window.print();
+    // الستاند ينطبع لحاله في صفحة وحدة: ننقل نسخة منه لأعلى الصفحة وقت الطباعة بس
+    $("#print").onclick = () => {
+      document.querySelectorAll(".print-root").forEach(x => x.remove());
+      const st = document.querySelector(".print-stand").cloneNode(true);
+      st.classList.add("print-root"); document.body.appendChild(st);
+      const done = () => { st.remove(); window.removeEventListener("afterprint", done); };
+      window.addEventListener("afterprint", done);
+      window.print();
+    };
     if ($("#rot")) $("#rot").onclick = async () => {
       if (!confirm("الرابط القديم لشاشة التلفزيون وشاشة العميل بيوقف، ولازم تفتح الروابط الجديدة. متأكد؟")) return;
       try { const t = await api.rotateDisplay(b.id); b.display_token = t; vBranches(); WP.toast("تغيّر رابط الشاشة"); } catch (e) { WP.toast(WP.errText(e)); }
@@ -359,6 +366,10 @@
       const n = prompt("اسم الفرع الجديد"); if (!n || !n.trim()) return;
       try { await api.addBranch(n.trim()); S.me = await api.myOrg(); WP.toast("انضاف الفرع"); vBranches(); } catch (e) { WP.toast(WP.errText(e)); }
     };
+  }
+  // صف رابط: كود QR صغير، والرابط، ونسخ وافتح
+  function linkRow(id, title, url, extra) {
+    return `<div class="linkrow"><div id="${id}" class="lqr" role="img" aria-label="رمز QR: ${esc(title)}"></div><div class="ltxt"><b>${esc(title)}</b><code>${esc(url)}</code></div><div class="lbtns"><button class="btn" type="button" data-copy="${esc(url)}">نسخ</button><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">افتح</a>${extra || ""}</div></div>`;
   }
   function drawQR(sel, text) {
     const el = $(sel); if (!el) return;
