@@ -50,7 +50,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .btn.ghost{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.lg{min-height:56px;font-size:17px;padding:0 26px}
 .btn.block{width:100%}
-.icon-btn{width:48px;height:48px;border-radius:50%;border:0;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
+.icon-btn{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--chip);display:inline-flex;align-items:center;justify-content:center;color:var(--ink)}
 .icon-btn svg,.btn svg{width:20px;height:20px;flex:none}
 
 /* حقول */

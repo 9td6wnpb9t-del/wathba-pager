@@ -270,7 +270,7 @@
     const ready = S.orders.filter(o => o.status === "ready").sort((a, b) => a.ready_at < b.ready_at ? 1 : -1);
     $("#kc-prep").textContent = prep.length; $("#kc-ready").textContent = ready.length;
     $("#k-grid").innerHTML = prep.length ? prep.map(o => `
-      <button class="tile${isLate(o) ? " late" : ""}" type="button" data-ready="${o.id}" aria-label="الطلب ${esc(WP.label(o))} جاهز">
+      <button class="tile${isLate(o) ? " late" : ""}" type="button" data-ready="${o.id}">
         <span class="top"><span class="chip${isLate(o) ? " late" : ""}">${WP.ago(o.created_at)}</span><small>${o.source === "foodics" ? "فودكس" : "يدوي"}</small></span>
         <span class="${numCls(o)}">${esc(WP.label(o))}</span>
         <span class="go">${ICON.check}جاهز</span>
@@ -286,7 +286,7 @@
   // ================= التحليلات =================
   async function vAnalytics(days) {
     days = days || +(sessionStorage.getItem("wp_days") || 30);
-    $("#main").innerHTML = `<div class="head"><h1>التحليلات</h1><div class="tools">${branchSelectWrap()}<div class="seg" style="min-width:320px">${[1, 7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-selected="${d === days}">${d === 1 ? "اليوم" : d + " يوم"}</button>`).join("")}</div><button id="xp" class="btn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>تصدير Excel</button></div></div><p class="muted">لحظة…</p>`;
+    $("#main").innerHTML = `<div class="head"><h1>التحليلات</h1><div class="tools">${branchSelectWrap()}<div class="seg" role="group" aria-label="الفترة" style="min-width:320px">${[1, 7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-pressed="${d === days}">${d === 1 ? "اليوم" : d + " يوم"}</button>`).join("")}</div><button id="xp" class="btn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>تصدير Excel</button></div></div><p class="muted">لحظة…</p>`;
     bindBranchSelect();
     $$("[data-days]").forEach(b => b.onclick = () => { sessionStorage.setItem("wp_days", b.dataset.days); vAnalytics(+b.dataset.days); });
     let s, m;
@@ -325,7 +325,7 @@
       </div>
       <div class="grid3">
         <section class="card span2"><h2 class="sec-h">الطلبات يومياً</h2>
-          ${daily.length ? `<div class="bars">${daily.map(d => `<span style="height:${Math.round(d.n / max * 100)}%" title="${d.d}: ${d.n}"></span>`).join("")}</div>` : `<p class="empty">ما فيه طلبات في هذي الفترة</p>`}</section>
+          ${daily.length ? `<div class="bars" role="img" aria-label="الطلبات يومياً: ${daily.length} يوم، أعلى يوم ${max} طلب">${daily.map(d => `<span style="height:${Math.round(d.n / max * 100)}%" title="${d.d}: ${d.n}"></span>`).join("")}</div>` : `<p class="empty">ما فيه طلبات في هذي الفترة</p>`}</section>
         <section class="card"><h2 class="sec-h">رحلة التنبيه</h2><div style="display:flex;flex-direction:column;gap:12px">
           ${[["انرسل", f.sent, "var(--mute)"], ["وصل", f.delivered, "var(--info)"], ["شافه", f.seen, "var(--c-seen)"], ["رد «جاي!»", f.coming, "var(--ok)"]]
             .map(([l, v, c]) => `<div class="fun"><div class="row"><span>${l}</span><span class="muted">${pct(v, f.sent)}٪ (${v || 0})</span></div><div class="track"><div class="fill" style="width:${pct(v, f.sent)}%;background:${c}"></div></div></div>`).join("")}
@@ -333,7 +333,7 @@
       </div>
       <div class="grid3">
         <section class="card span2"><h2 class="sec-h">ساعات الذروة</h2>
-          <div class="heat"><span></span>${hrs.map(h => `<span style="text-align:center">${h}</span>`).join("")}
+          <div class="heat" role="img" aria-label="ساعات الذروة حسب اليوم والساعة"><span></span>${hrs.map(h => `<span style="text-align:center">${h}</span>`).join("")}
           ${dn.map((d, i) => `<span>${d}</span>` + hrs.map((_, j) => { const v = heatMap[i + "-" + j] || 0; return `<i title="${v}" style="background:${v ? "color-mix(in srgb, var(--orange) " + Math.round(15 + 85 * v / hmax) + "%, transparent)" : "var(--chip)"}"></i>`; }).join("")).join("")}</div></section>
         <section class="card"><h2 class="sec-h">التقييمات</h2>
           ${s.rating_n ? `<div style="display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:44px">${s.rating_avg}</b><span class="muted">من ${s.rating_n} تقييم</span></div>
@@ -343,7 +343,7 @@
       </div>
       ${m ? `<div class="grid3">
         <section class="card span2"><h2 class="sec-h">وقت التحضير حسب الساعة</h2>
-          ${ph.length ? `<div class="bars hb">${Array.from({ length: 24 }, (_, h) => { const x = ph.find(q => q.h === h); return `<span style="height:${x ? Math.max(4, Math.round(x.s / phMax * 100)) : 0}%" title="${h}:00 — ${x ? WP.mmss(x.s) + " د" : "ما فيه طلبات"}"></span>`; }).join("")}</div>
+          ${ph.length ? `<div class="bars hb" role="img" aria-label="وقت التحضير حسب الساعة: أطول متوسط ${WP.mmss(phMax)} دقيقة">${Array.from({ length: 24 }, (_, h) => { const x = ph.find(q => q.h === h); return `<span style="height:${x ? Math.max(4, Math.round(x.s / phMax * 100)) : 0}%" title="${h}:00 — ${x ? WP.mmss(x.s) + " د" : "ما فيه طلبات"}"></span>`; }).join("")}</div>
           <div class="axis"><span>12ص</span><span>6ص</span><span>12م</span><span>6م</span><span>11م</span></div>` : `<p class="empty">ما فيه طلبات جاهزة في هذي الفترة</p>`}</section>
         <section class="card"><h2 class="sec-h">طريقة التنبيه</h2>
           ${plT ? `<div style="display:flex;flex-direction:column;gap:12px">${[["آيفون (الصفحة مفتوحة)", pl.ios], ["آيفون (شاشة القفل)", pl.ios_push], ["أندرويد", pl.android], ["أجهزة ثانية", pl.other]].filter(x => x[1])
@@ -359,13 +359,13 @@
               .map(([l, v, d]) => `<div class="kpi"><span>${l}</span><b class="num" style="font-size:26px">${esc(String(v))}</b>${d}</div>`).join("")}
           </div>
           <h3 class="sub-h">أكثر عملائك</h3>
-          <div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col" style="width:12%">#</th><th scope="col" style="width:38%">العميل</th><th scope="col" style="width:25%">الزيارات</th><th scope="col" style="width:25%">آخر زيارة</th></tr></thead>
+          <div class="tbl-wrap" tabindex="0" role="region" aria-label="أكثر عملائك"><table class="tbl"><thead><tr><th scope="col" style="width:12%">#</th><th scope="col" style="width:38%">العميل</th><th scope="col" style="width:25%">الزيارات</th><th scope="col" style="width:25%">آخر زيارة</th></tr></thead>
             <tbody>${(cu.top || []).map((t, i) => `<tr><td class="num">${i + 1}</td><td class="muted">عميل بدون اسم</td><td class="num">${t.visits}</td><td>${fmtDay(t.last)}</td></tr>`).join("")}</tbody></table></div>`
           : `<p class="muted">نعرف العميل من جواله لما يفتح طلبه (بدون أي بيانات شخصية). الأرقام تبدأ تطلع مع الطلبات الجديدة.</p>`}
       </section>
       <section class="card" id="olist"><div class="ol-head"><h2 class="sec-h" style="margin:0">الطلبات</h2>
-        <div class="seg" role="group" aria-label="فلتر الطلبات">${[["", "الكل"], ["rated", "اللي قيّموا"], ["cancelled", "ألغيت"]].map(([k, l]) => `<button type="button" data-of="${k}" aria-selected="${k === ""}">${l}</button>`).join("")}</div></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col" style="width:16%">الطلب</th><th scope="col" style="width:20%">الحالة</th><th scope="col" style="width:20%">الوقت</th><th scope="col" style="width:20%">التنبيه</th><th scope="col" style="width:24%">التقييم</th></tr></thead><tbody id="ol-body"></tbody></table></div>
+        <div class="seg" role="group" aria-label="فلتر الطلبات">${[["", "الكل"], ["rated", "اللي قيّموا"], ["cancelled", "ألغيت"]].map(([k, l]) => `<button type="button" data-of="${k}" aria-pressed="${k === ""}">${l}</button>`).join("")}</div></div>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="قائمة الطلبات"><table class="tbl"><thead><tr><th scope="col" style="width:16%">الطلب</th><th scope="col" style="width:20%">الحالة</th><th scope="col" style="width:20%">الوقت</th><th scope="col" style="width:20%">التنبيه</th><th scope="col" style="width:24%">التقييم</th></tr></thead><tbody id="ol-body"></tbody></table></div>
         <button id="ol-more" class="btn ghost hide" type="button" style="margin-top:12px">المزيد</button>
       </section>` : ""}`;
     bindBranchSelect();
@@ -378,7 +378,9 @@
     let of = "", off = 0;
     const loadList = async reset => {
       if (reset) { off = 0; $("#ol-body").innerHTML = ""; }
-      let rows = []; try { rows = await api.ordersList(S.branch.id, days, off, of || null); } catch (e) { WP.toast(WP.errText(e)); return; }
+      $("#ol-more").disabled = true; $("#olist").setAttribute("aria-busy", "true");
+      let rows = []; try { rows = await api.ordersList(S.branch.id, days, off, of || null); } catch (e) { WP.toast(WP.errText(e)); }
+      $("#ol-more").disabled = false; $("#olist").removeAttribute("aria-busy");
       off += rows.length;
       if (reset && !rows.length) $("#ol-body").innerHTML = `<tr><td colspan="5" class="empty">ما فيه طلبات هنا</td></tr>`;
       $("#ol-body").insertAdjacentHTML("beforeend", rows.map(o => `<tr>
@@ -389,7 +391,7 @@
         <td>${o.stars ? `<span class="stars-s">${"★".repeat(o.stars)}</span>${o.note ? `<small class="muted rnote">${esc(o.note)}</small>` : ""}` : `<span class="muted">—</span>`}</td></tr>`).join(""));
       $("#ol-more").classList.toggle("hide", rows.length < 20);
     };
-    $$("[data-of]").forEach(b => b.onclick = () => { of = b.dataset.of; $$("[data-of]").forEach(x => x.setAttribute("aria-selected", String(x === b))); loadList(true); });
+    $$("[data-of]").forEach(b => b.onclick = () => { of = b.dataset.of; $$("[data-of]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); loadList(true); });
     $("#ol-more").onclick = () => loadList(false);
     loadList(true);
   }
@@ -554,7 +556,7 @@
         <div class="field">صوت التنبيه<span class="hint">اللي يرن في جوال العميل لما يجهز طلبه. اضغط على الصوت وتسمعه</span>
           <div class="sounds" role="radiogroup" aria-label="صوت التنبيه">${[["pager", "بيجر"], ["marimba", "ماريمبا"], ["crystal", "كريستال"], ["classic", "كلاسيك"]].map(([k, l]) => `<button type="button" role="radio" data-snd="${k}" aria-checked="${(o.alert_sound || "pager") === k}">${ICON.vol}${l}</button>`).join("")}</div></div>
         <div class="field">لغة العملاء الافتراضية<span class="hint">صفحة العميل تفتح بهذي اللغة، إلا إذا اختار العميل لغة ثانية بنفسه</span>
-          <div class="seg" role="group" aria-label="لغة العملاء" style="max-width:280px">${[["ar", "العربية"], ["en", "English"]].map(([k, l]) => `<button type="button" data-lng="${k}" aria-selected="${(o.lang_default || "ar") === k}">${l}</button>`).join("")}</div></div>
+          <div class="seg" role="group" aria-label="لغة العملاء" style="max-width:280px">${[["ar", "العربية"], ["en", "English"]].map(([k, l]) => `<button type="button" data-lng="${k}" aria-pressed="${(o.lang_default || "ar") === k}">${l}</button>`).join("")}</div></div>
         <label class="check"><input id="p-rate" type="checkbox" ${o.rate_on === false ? "" : "checked"}> <span>اسأل العميل عن تجربته بعد ما يستلم طلبه</span></label>
         <p id="sp-err" class="err" role="alert"></p>
         <button class="btn dark lg" type="submit" ${canEdit ? "" : "disabled"}>حفظ التنبيه والتقييم</button>
@@ -620,7 +622,7 @@
     };
     let snd = o.alert_sound || "pager", lng = o.lang_default || "ar";
     $$("[data-snd]").forEach(b => b.onclick = () => { snd = b.dataset.snd; $$("[data-snd]").forEach(x => x.setAttribute("aria-checked", String(x === b))); WP.sound.unlock(); WP.sound.test(snd === "pager" ? null : snd); });
-    $$("[data-lng]").forEach(b => b.onclick = () => { lng = b.dataset.lng; $$("[data-lng]").forEach(x => x.setAttribute("aria-selected", String(x === b))); });
+    $$("[data-lng]").forEach(b => b.onclick = () => { lng = b.dataset.lng; $$("[data-lng]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });
     $("#sp").onsubmit = async e => {
       e.preventDefault();
       try { await api.updatePrefs({ alert_sound: snd, lang_default: lng, rate_on: $("#p-rate").checked }); S.me = await api.myOrg(); WP.toast("انحفظت إعدادات التنبيه"); $("#sp-err").textContent = ""; }

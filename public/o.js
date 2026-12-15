@@ -83,7 +83,9 @@
       WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash");
       show((o.rated && !stars) || o.rate_on === false ? "done" : "rate");
     } else if (o.status === "cancelled") { WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash"); if (window.Snake && Snake.isOpen) Snake.close(); show("cancel"); }
+    const first = !last;
     lastCalls = o.calls; last = o;
+    if (first && brand) renderBrand(); // اسم المحل في «من …» يحتاج الطلب
   }
 
   function setComingUi() {
