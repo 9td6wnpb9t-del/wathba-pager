@@ -59,7 +59,9 @@
       r.querySelectorAll("[data-t-aria]").forEach(el => { el.setAttribute("aria-label", I.t(el.dataset.tAria)); });
       r.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     },
-    set(l) { if (l !== "ar" && l !== "en") return; lang = l; try { localStorage.setItem("wp_lang", l); } catch (e) {} I.apply(); subs.forEach(f => f()); },
+    set(l) { if (l !== "ar" && l !== "en") return; lang = l; saved = l; try { localStorage.setItem("wp_lang", l); } catch (e) {} I.apply(); subs.forEach(f => f()); },
+    // لغة المحل الافتراضية: تنطبق بس إذا العميل ما اختار لغة بنفسه
+    useDefault(l) { if (saved === "ar" || saved === "en" || (l !== "ar" && l !== "en") || l === lang) return; lang = l; I.apply(); subs.forEach(f => f()); },
     onChange(f) { subs.add(f); },
     // زر ع / EN
     bindToggle(el) { el.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) I.set(b.dataset.lang); }); }

@@ -36,6 +36,14 @@
     if (WP.mode !== "demo" && $("#ob-code") && code.replace(/[^A-Za-z0-9]/g, "").length < 16) { $("#ob-err").textContent = "اكتب كود التفعيل كامل، تلقاه في رسالة تَساق"; return; }
     try { await api.createOrg(name, $("#ob-branch").value.trim(), code); await boot(); } catch (er) { $("#ob-err").textContent = WP.errText(er); }
   };
+  const showJoin = on => { $("#ob-form").classList.toggle("hide", on); $("#join-form").classList.toggle("hide", !on); (on ? $("#jn-code") : $("#ob-name")).focus(); };
+  $("#ob-join-t").onclick = () => showJoin(true); $("#jn-back").onclick = () => showJoin(false);
+  $("#join-form").onsubmit = async e => {
+    e.preventDefault();
+    const c = $("#jn-code").value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+    if (c.length < 6) { $("#jn-err").textContent = "اكتب كود الدعوة كامل"; return; }
+    try { await api.joinInvite(c); await boot(); } catch (er) { $("#jn-err").textContent = WP.errText(er); }
+  };
   $("#logout").onclick = async () => { await api.signOut(); location.hash = ""; location.reload(); };
 
   const screen = id => ["auth", "onboard", "shell"].forEach(s => $("#" + s).classList.toggle("hide", s !== id));
@@ -51,6 +59,7 @@
     $("#org-name").textContent = me.org.name; $("#org-initial").textContent = me.org.name.trim().charAt(0);
     $("#branch-name").textContent = S.branch.name;
     screen("shell");
+    api.touch().catch(() => {}); clearInterval(S.touchT); S.touchT = setInterval(() => api.touch().catch(() => {}), 5 * 60e3);
     connect();
     route();
   }
@@ -109,7 +118,7 @@
     const r = (location.hash.match(/^#\/(\w+)/) || [])[1] || "orders";
     S.view = r;
     $$(".side a").forEach(a => { if (a.dataset.r === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-    ({ orders: vOrders, kitchen: vKitchen, analytics: vAnalytics, branches: vBranches, settings: vSettings }[r] || vOrders)();
+    ({ orders: vOrders, kitchen: vKitchen, analytics: vAnalytics, branches: vBranches, team: vTeam, settings: vSettings }[r] || vOrders)();
   }
   function paint(soft) { if (S.view === "orders") paintOrders(); else if (S.view === "kitchen") paintKitchen(); }
 
@@ -280,41 +289,112 @@
     $("#main").innerHTML = `<div class="head"><h1>التحليلات</h1><div class="tools">${branchSelectWrap()}<div class="seg" style="min-width:320px">${[1, 7, 30, 90].map(d => `<button type="button" data-days="${d}" aria-selected="${d === days}">${d === 1 ? "اليوم" : d + " يوم"}</button>`).join("")}</div><button id="xp" class="btn" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>تصدير Excel</button></div></div><p class="muted">لحظة…</p>`;
     bindBranchSelect();
     $$("[data-days]").forEach(b => b.onclick = () => { sessionStorage.setItem("wp_days", b.dataset.days); vAnalytics(+b.dataset.days); });
-    let s; try { s = await api.stats(S.branch.id, days); } catch (e) { $("#main p.muted").textContent = WP.errText(e); return; }
+    let s, m;
+    try { [s, m] = await Promise.all([api.stats(S.branch.id, days), api.statsMore(S.branch.id, days).catch(() => null)]); }
+    catch (e) { $("#main p.muted").textContent = WP.errText(e); return; }
     const f = s.funnel || {}; const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
     const daily = (s.daily || []); const max = Math.max(1, ...daily.map(d => d.n));
     const heatMap = {}; (s.heat || []).forEach(h => { const k = h.dow + "-" + Math.floor(h.h / 2); heatMap[k] = (heatMap[k] || 0) + h.n; });
     const hmax = Math.max(1, ...Object.values(heatMap));
     const dn = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
     const hrs = ["12ص", "2", "4", "6", "8", "10", "12م", "2", "4", "6", "8", "10"];
+    const P = (m && m.prev) || null;
+    // المقارنة بالفترة السابقة: lowerIsBetter للأوقات
+    const delta = (cur, prev, lowerIsBetter) => {
+      if (!P || !prev) return "";
+      const d = Math.round((cur - prev) / prev * 100); if (!d) return `<small class="dl">نفس الفترة السابقة</small>`;
+      const good = lowerIsBetter ? d < 0 : d > 0;
+      return `<small class="dl ${good ? "up" : "down"}">${d > 0 ? "+" : ""}${d}٪ عن الفترة السابقة</small>`;
+    };
+    const kpis = [
+      ["الطلبات", String(s.orders), delta(s.orders, P && P.orders), m && m.cancelled ? `<small class="muted">ألغيت ${m.cancelled}</small>` : ""],
+      ["متوسط التحضير", WP.mmss(s.avg_prep) + " د", delta(s.avg_prep, P && P.avg_prep, true), ""],
+      ["الاستلام بعد التنبيه", WP.mmss(s.avg_pickup) + " د", delta(s.avg_pickup, P && P.avg_pickup, true), ""],
+      ["وصل التنبيه", pct(f.delivered, f.sent) + "٪", "", s.not_picked ? `<small class="muted">ما استلموا ${s.not_picked}</small>` : ""]
+    ];
+    const dist = (m && m.rating_dist) || null;
+    const distN = dist ? [5, 4, 3, 2, 1].reduce((a, n) => a + (dist[n] || 0), 0) : 0;
+    const ph = (m && m.prep_by_hour) || []; const phMax = Math.max(1, ...ph.map(x => x.s));
+    const pl = (m && m.platform) || {}; const plT = (pl.ios || 0) + (pl.ios_push || 0) + (pl.android || 0) + (pl.other || 0);
+    const cu = (m && m.customers) || null;
+    const fmtDay = iso => { const d = new Date(iso), t = new Date(); const diff = Math.floor((new Date(t.toDateString()) - new Date(d.toDateString())) / 864e5); return diff === 0 ? "اليوم" : diff === 1 ? "أمس" : d.toLocaleDateString("ar-SA-u-nu-latn", { month: "short", day: "numeric" }); };
     $("#main").innerHTML = $("#main").innerHTML.replace('<p class="muted">لحظة…</p>', "") + `
+      ${m ? "" : `<p class="note-box">المقارنة بالفترة السابقة، وقائمة الطلبات، والعملاء، وتفاصيل التقييمات تشتغل بعد تحديث قاعدة البيانات.</p>`}
       <div class="kpis6">
-        ${[["الطلبات", s.orders], ["متوسط التحضير", WP.mmss(s.avg_prep) + " د"], ["الاستلام بعد التنبيه", WP.mmss(s.avg_pickup) + " د"], ["ما استلموا", s.not_picked]]
-          .map(([l, v]) => `<div class="kpi"><span>${l}</span><b class="num" style="font-size:28px">${esc(v)}</b></div>`).join("")}
+        ${kpis.map(([l, v, d, x]) => `<div class="kpi"><span>${l}</span><b class="num" style="font-size:28px">${esc(v)}</b>${d}${x}</div>`).join("")}
       </div>
       <div class="grid3">
-        <section class="card span2"><h2 style="font-size:16px;margin-bottom:12px">الطلبات يومياً</h2>
+        <section class="card span2"><h2 class="sec-h">الطلبات يومياً</h2>
           ${daily.length ? `<div class="bars">${daily.map(d => `<span style="height:${Math.round(d.n / max * 100)}%" title="${d.d}: ${d.n}"></span>`).join("")}</div>` : `<p class="empty">ما فيه طلبات في هذي الفترة</p>`}</section>
-        <section class="card"><h2 style="font-size:16px;margin-bottom:12px">رحلة التنبيه</h2><div style="display:flex;flex-direction:column;gap:12px">
+        <section class="card"><h2 class="sec-h">رحلة التنبيه</h2><div style="display:flex;flex-direction:column;gap:12px">
           ${[["انرسل", f.sent, "var(--mute)"], ["وصل", f.delivered, "var(--info)"], ["شافه", f.seen, "var(--c-seen)"], ["رد «جاي!»", f.coming, "var(--ok)"]]
             .map(([l, v, c]) => `<div class="fun"><div class="row"><span>${l}</span><span class="muted">${pct(v, f.sent)}٪ (${v || 0})</span></div><div class="track"><div class="fill" style="width:${pct(v, f.sent)}%;background:${c}"></div></div></div>`).join("")}
         </div></section>
       </div>
       <div class="grid3">
-        <section class="card span2"><h2 style="font-size:16px;margin-bottom:12px">ساعات الذروة</h2>
+        <section class="card span2"><h2 class="sec-h">ساعات الذروة</h2>
           <div class="heat"><span></span>${hrs.map(h => `<span style="text-align:center">${h}</span>`).join("")}
           ${dn.map((d, i) => `<span>${d}</span>` + hrs.map((_, j) => { const v = heatMap[i + "-" + j] || 0; return `<i title="${v}" style="background:${v ? "color-mix(in srgb, var(--orange) " + Math.round(15 + 85 * v / hmax) + "%, transparent)" : "var(--chip)"}"></i>`; }).join("")).join("")}</div></section>
-        <section class="card"><h2 style="font-size:16px;margin-bottom:12px">التقييمات</h2>
-          ${s.rating_n ? `<div style="display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:44px">${s.rating_avg}</b><span class="muted">من ${s.rating_n} تقييم</span></div>` : `<p class="muted">ما فيه تقييمات بعد</p>`}
+        <section class="card"><h2 class="sec-h">التقييمات</h2>
+          ${s.rating_n ? `<div style="display:flex;align-items:baseline;gap:10px"><b class="num" style="font-size:44px">${s.rating_avg}</b><span class="muted">من ${s.rating_n} تقييم</span></div>
+            ${dist ? `<div class="rdist">${[5, 4, 3, 2, 1].map(n => `<div class="fun"><div class="row"><span>★ ${n}</span><span class="muted">${dist[n] || 0} (${pct(dist[n] || 0, distN)}٪)</span></div><div class="track"><div class="fill" style="width:${pct(dist[n] || 0, distN)}%;background:var(--orange)"></div></div></div>`).join("")}</div>` : ""}
+            ${m && m.google_n ? `<p class="muted" style="margin:10px 0 0">حوّلنا ${m.google_n} منهم يقيّمونك في قوقل</p>` : ""}` : `<p class="muted">ما فيه تقييمات بعد</p>`}
         </section>
-      </div>`;
+      </div>
+      ${m ? `<div class="grid3">
+        <section class="card span2"><h2 class="sec-h">وقت التحضير حسب الساعة</h2>
+          ${ph.length ? `<div class="bars hb">${Array.from({ length: 24 }, (_, h) => { const x = ph.find(q => q.h === h); return `<span style="height:${x ? Math.max(4, Math.round(x.s / phMax * 100)) : 0}%" title="${h}:00 — ${x ? WP.mmss(x.s) + " د" : "ما فيه طلبات"}"></span>`; }).join("")}</div>
+          <div class="axis"><span>12ص</span><span>6ص</span><span>12م</span><span>6م</span><span>11م</span></div>` : `<p class="empty">ما فيه طلبات جاهزة في هذي الفترة</p>`}</section>
+        <section class="card"><h2 class="sec-h">طريقة التنبيه</h2>
+          ${plT ? `<div style="display:flex;flex-direction:column;gap:12px">${[["آيفون (الصفحة مفتوحة)", pl.ios], ["آيفون (شاشة القفل)", pl.ios_push], ["أندرويد", pl.android], ["أجهزة ثانية", pl.other]].filter(x => x[1])
+            .map(([l, v]) => `<div class="fun"><div class="row"><span>${l}</span><span class="muted">${v} (${pct(v, plT)}٪)</span></div><div class="track"><div class="fill" style="width:${pct(v, plT)}%;background:var(--egg)"></div></div></div>`).join("")}</div>`
+            : `<p class="muted">تبدأ تطلع هنا مع الطلبات الجديدة اللي العملاء يفتحونها من جوالهم.</p>`}
+        </section>
+      </div>
+      <section class="card"><h2 class="sec-h">العملاء</h2>
+        ${cu && cu.total ? `<p class="muted" style="margin:-6px 0 12px">من الطلبات اللي انمسحت بالجوال: ${pct(m.scanned, s.orders)}٪</p>
+          <div class="kpis6">
+            ${[["العملاء", cu.total, delta(cu.total, P && P.customers)], ["جدد", cu.total - cu.returning, ""], ["رجعوا", cu.returning, ""], ["نسبة الرجوع", pct(cu.returning, cu.total) + "٪", ""],
+               ["متوسط الزيارات", (cu.visits / cu.total).toFixed(2), ""], ["بين الزيارتين", cu.avg_gap_days == null ? "—" : cu.avg_gap_days < 1.5 ? "يوم واحد" : Math.round(cu.avg_gap_days) + " يوم", ""]]
+              .map(([l, v, d]) => `<div class="kpi"><span>${l}</span><b class="num" style="font-size:26px">${esc(String(v))}</b>${d}</div>`).join("")}
+          </div>
+          <h3 class="sub-h">أكثر عملائك</h3>
+          <div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col" style="width:12%">#</th><th scope="col" style="width:38%">العميل</th><th scope="col" style="width:25%">الزيارات</th><th scope="col" style="width:25%">آخر زيارة</th></tr></thead>
+            <tbody>${(cu.top || []).map((t, i) => `<tr><td class="num">${i + 1}</td><td class="muted">عميل بدون اسم</td><td class="num">${t.visits}</td><td>${fmtDay(t.last)}</td></tr>`).join("")}</tbody></table></div>`
+          : `<p class="muted">نعرف العميل من جواله لما يفتح طلبه (بدون أي بيانات شخصية). الأرقام تبدأ تطلع مع الطلبات الجديدة.</p>`}
+      </section>
+      <section class="card" id="olist"><div class="ol-head"><h2 class="sec-h" style="margin:0">الطلبات</h2>
+        <div class="seg" role="group" aria-label="فلتر الطلبات">${[["", "الكل"], ["rated", "اللي قيّموا"], ["cancelled", "ألغيت"]].map(([k, l]) => `<button type="button" data-of="${k}" aria-selected="${k === ""}">${l}</button>`).join("")}</div></div>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th scope="col" style="width:16%">الطلب</th><th scope="col" style="width:20%">الحالة</th><th scope="col" style="width:20%">الوقت</th><th scope="col" style="width:20%">التنبيه</th><th scope="col" style="width:24%">التقييم</th></tr></thead><tbody id="ol-body"></tbody></table></div>
+        <button id="ol-more" class="btn ghost hide" type="button" style="margin-top:12px">المزيد</button>
+      </section>` : ""}`;
     bindBranchSelect();
     $$("[data-days]").forEach(b => b.onclick = () => { sessionStorage.setItem("wp_days", b.dataset.days); vAnalytics(+b.dataset.days); });
     $("#xp").disabled = false;
-    $("#xp").onclick = () => exportStats(s, days);
+    $("#xp").onclick = () => exportStats(s, days, m);
+    if (!m) return;
+    // قائمة الطلبات: ٢٠ في كل مرة
+    const ST = { waiting: "ينتظر", ready: "جاهز", picked: "استلم", cancelled: "ألغي" };
+    let of = "", off = 0;
+    const loadList = async reset => {
+      if (reset) { off = 0; $("#ol-body").innerHTML = ""; }
+      let rows = []; try { rows = await api.ordersList(S.branch.id, days, off, of || null); } catch (e) { WP.toast(WP.errText(e)); return; }
+      off += rows.length;
+      if (reset && !rows.length) $("#ol-body").innerHTML = `<tr><td colspan="5" class="empty">ما فيه طلبات هنا</td></tr>`;
+      $("#ol-body").insertAdjacentHTML("beforeend", rows.map(o => `<tr>
+        <td class="num" style="font-size:17px">${esc(o.label || "")}</td>
+        <td>${ST[o.status] || esc(o.status)}</td>
+        <td>${new Date(o.created_at).toLocaleTimeString("ar-SA-u-nu-latn", { hour: "numeric", minute: "2-digit" })}${days > 1 ? ` <small class="muted">${fmtDay(o.created_at)}</small>` : ""}</td>
+        <td>${o.alert ? `<span class="chip ${o.alert}">${ALERT[o.alert] || ""}</span>` : `<span class="muted">—</span>`}</td>
+        <td>${o.stars ? `<span class="stars-s">${"★".repeat(o.stars)}</span>${o.note ? `<small class="muted rnote">${esc(o.note)}</small>` : ""}` : `<span class="muted">—</span>`}</td></tr>`).join(""));
+      $("#ol-more").classList.toggle("hide", rows.length < 20);
+    };
+    $$("[data-of]").forEach(b => b.onclick = () => { of = b.dataset.of; $$("[data-of]").forEach(x => x.setAttribute("aria-selected", String(x === b))); loadList(true); });
+    $("#ol-more").onclick = () => loadList(false);
+    loadList(true);
   }
   // تصدير التحليلات كملف يفتحه Excel (CSV بترميز UTF-8 عشان العربي يطلع صح)
-  function exportStats(s, days) {
+  function exportStats(s, days, m) {
     const f = s.funnel || {};
     const cell = v => { let t = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
     const rows = [
@@ -327,6 +407,8 @@
       ["ما استلموا", s.not_picked || 0],
       ["انرسل التنبيه", f.sent || 0], ["وصل التنبيه", f.delivered || 0], ["شاف التنبيه", f.seen || 0], ["رد «جاي!»", f.coming || 0],
       ["متوسط التقييم", s.rating_n ? s.rating_avg : ""], ["عدد التقييمات", s.rating_n || 0],
+      ...(m ? [["الطلبات الملغية", m.cancelled || 0], ["طلبات الفترة السابقة", (m.prev || {}).orders || 0], ["تحوّلوا لقوقل", m.google_n || 0],
+        ["العملاء", (m.customers || {}).total || 0], ["العملاء اللي رجعوا", (m.customers || {}).returning || 0]] : []),
       [],
       ["التاريخ", "عدد الطلبات"]
     ].concat((s.daily || []).map(d => [d.d, d.n]));
@@ -393,6 +475,61 @@
     el.innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
   }
 
+  // ================= الفريق والأجهزة =================
+  const ROLE = { owner: "المالك", manager: "مدير", staff: "موظف" };
+  const seenTxt = t => { if (!t) return "ما اشتغلت بعد"; const m = WP.mins(t); return m < 2 ? "متصلة الحين" : m < 60 ? "آخر ظهور قبل " + m + " د" : m < 1440 ? "آخر ظهور قبل " + Math.floor(m / 60) + " ساعة" : "آخر ظهور " + new Date(t).toLocaleDateString("ar-SA-u-nu-latn", { month: "short", day: "numeric" }); };
+  const lastTxt = t => { if (!t) return "ما دخل بعد"; const m = WP.mins(t); return m < 6 ? "موجود الحين" : m < 60 ? "آخر دخول قبل " + m + " د" : m < 1440 ? "آخر دخول قبل " + Math.floor(m / 60) + " ساعة" : "آخر دخول " + new Date(t).toLocaleDateString("ar-SA-u-nu-latn", { month: "short", day: "numeric" }); };
+  async function vTeam() {
+    const myRole = S.me.role, canInvite = myRole === "owner" || myRole === "manager";
+    $("#main").innerHTML = `<div class="head"><h1>الفريق والأجهزة</h1></div><p class="muted">لحظة…</p>`;
+    let t; try { t = await api.team(); } catch (e) { $("#main p.muted").outerHTML = `<p class="note-box">${esc(WP.errText(e))}</p>`; return; }
+    const canRemove = r => r !== "owner" && (myRole === "owner" || (myRole === "manager" && r === "staff"));
+    $("#main").innerHTML = `<div class="head"><h1>الفريق والأجهزة</h1>${canInvite ? `<div class="tools"><button class="btn primary" type="button" data-inv="staff">+ دعوة موظف</button>${myRole === "owner" ? `<button class="btn" type="button" data-inv="manager">+ دعوة مدير</button>` : ""}</div>` : ""}</div>
+      <div id="inv-new"></div>
+      <section class="card">
+        <h2 class="sec-h">الفريق</h2>
+        <div class="team">${t.members.map(m => `<div class="tm">
+          <span class="side-av" aria-hidden="true">${esc((m.email || "؟").charAt(0).toUpperCase())}</span>
+          <div class="tm-who"><b dir="ltr">${esc(m.email || "حساب بدون بريد")}</b>${m.me ? ` <small class="muted">(أنت)</small>` : ""}<small class="muted">${lastTxt(m.last_seen)}</small></div>
+          ${myRole === "owner" && m.role !== "owner" ? `<select class="input tm-role" data-role="${esc(m.user_id)}" aria-label="صلاحية ${esc(m.email || "")}">${["manager", "staff"].map(r => `<option value="${r}"${m.role === r ? " selected" : ""}>${ROLE[r]}</option>`).join("")}</select>` : `<span class="chip">${ROLE[m.role] || esc(m.role)}</span>`}
+          ${canRemove(m.role) && !m.me ? `<button class="btn ghost" type="button" data-rm="${esc(m.user_id)}" data-email="${esc(m.email || "")}">إزالة</button>` : ""}
+        </div>`).join("")}</div>
+        <p class="hint" style="margin:14px 2px 0">المالك: كل شي. المدير: كل شي ماعدا إدارة المدراء. الموظف: الطلبات وشاشة المطبخ، وما يقدر يغيّر الإعدادات.</p>
+      </section>
+      ${canInvite && t.invites.length ? `<section class="card"><h2 class="sec-h">دعوات ما انستخدمت</h2><div class="team">${t.invites.map(i => `<div class="tm">
+          <span class="num inv-code" dir="ltr">${esc(i.code)}</span>
+          <div class="tm-who"><b>${ROLE[i.role]}</b><small class="muted">تنتهي ${new Date(i.expires_at).toLocaleDateString("ar-SA-u-nu-latn", { month: "short", day: "numeric" })}</small></div>
+          <button class="btn" type="button" data-copy="${esc(i.code)}">نسخ</button><button class="btn ghost" type="button" data-cancel="${esc(i.code)}">إلغاء</button>
+        </div>`).join("")}</div></section>` : ""}
+      <section class="card">
+        <h2 class="sec-h">الشاشات</h2>
+        <div class="team">${t.screens.map(s => [["شاشة العميل (آيباد عند الكاشير)", s.counter_seen], ["شاشة الانتظار (تلفزيون)", s.display_seen]].map(([l, v]) => `<div class="tm">
+          <span class="dot-st${v && WP.mins(v) < 2 ? " on" : ""}" aria-hidden="true"></span>
+          <div class="tm-who"><b>${l}</b><small class="muted">${t.screens.length > 1 ? esc(s.branch) + "، " : ""}${seenTxt(v)}</small></div>
+        </div>`).join("")).join("")}</div>
+        <p class="hint" style="margin:14px 2px 0">روابط الشاشات تلقاها في «الفروع والأكواد». شاشة المطبخ تفتح بحساب موظف من الفريق.</p>
+      </section>`;
+    $$("[data-inv]").forEach(b => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const code = await api.createInvite(b.dataset.inv);
+        await vTeam();
+        $("#inv-new").innerHTML = `<section class="card inv-box"><h2 class="sec-h">كود الدعوة: <span class="num inv-code" dir="ltr">${esc(code)}</span></h2>
+          <p style="margin:0">أرسله للـ${ROLE[b.dataset.inv]}. يفتح <b dir="ltr">${esc(location.host)}/app</b>، ويسوي حساب جديد ببريده، وبعدين يختار «عندك كود دعوة» ويكتب الكود. الكود يشتغل مرة وحدة وينتهي بعد ٧ أيام.</p>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn dark" type="button" data-copy="${esc(code)}">نسخ الكود</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("انضم لفريقنا في تَساق بيجر: افتح " + location.origin + "/app وسوّ حساب، وبعدين اكتب كود الدعوة " + code)}">أرسله واتساب</a></div></section>`;
+        bindCopy();
+      } catch (e) { WP.toast(WP.errText(e)); b.disabled = false; }
+    });
+    const bindCopy = () => $$("[data-copy]").forEach(x => x.onclick = async () => { try { await navigator.clipboard.writeText(x.dataset.copy); WP.toast("انسخ"); } catch (e) { WP.toast("ما قدرنا ننسخ، انسخه يدوياً"); } });
+    bindCopy();
+    $$("[data-cancel]").forEach(b => b.onclick = async () => { try { await api.cancelInvite(b.dataset.cancel); vTeam(); } catch (e) { WP.toast(WP.errText(e)); } });
+    $$("[data-role]").forEach(sel => sel.onchange = async () => { try { await api.setRole(sel.dataset.role, sel.value); WP.toast("تغيّرت الصلاحية"); } catch (e) { WP.toast(WP.errText(e)); vTeam(); } });
+    $$("[data-rm]").forEach(b => b.onclick = async () => {
+      if (!confirm("تبي تشيل " + (b.dataset.email || "هذا العضو") + " من الفريق؟ ما يقدر يدخل على المحل بعدها.")) return;
+      try { await api.removeMember(b.dataset.rm); WP.toast("انشال من الفريق"); vTeam(); } catch (e) { WP.toast(WP.errText(e)); }
+    });
+  }
+
   // ================= الإعدادات =================
   function vSettings() {
     const o = S.me.org, canEdit = S.me.role !== "staff";
@@ -411,6 +548,16 @@
         <label class="field">نص التنبيه<input id="s-body" class="input" maxlength="140" placeholder="طلب رقم {number} جاهز، تفضّل استلمه من الكاونتر" value="${esc(o.alert_body || "")}"></label>
         <p id="s-err" class="err" role="alert"></p>
         <button class="btn dark lg" type="submit" ${canEdit ? "" : "disabled"}>حفظ التغييرات</button>
+      </form>
+      <form id="sp" class="form card" novalidate>
+        <h2 class="card-h">تنبيه العميل والتقييم</h2>
+        <div class="field">صوت التنبيه<span class="hint">اللي يرن في جوال العميل لما يجهز طلبه. اضغط على الصوت وتسمعه</span>
+          <div class="sounds" role="radiogroup" aria-label="صوت التنبيه">${[["pager", "بيجر"], ["marimba", "ماريمبا"], ["crystal", "كريستال"], ["classic", "كلاسيك"]].map(([k, l]) => `<button type="button" role="radio" data-snd="${k}" aria-checked="${(o.alert_sound || "pager") === k}">${ICON.vol}${l}</button>`).join("")}</div></div>
+        <div class="field">لغة العملاء الافتراضية<span class="hint">صفحة العميل تفتح بهذي اللغة، إلا إذا اختار العميل لغة ثانية بنفسه</span>
+          <div class="seg" role="group" aria-label="لغة العملاء" style="max-width:280px">${[["ar", "العربية"], ["en", "English"]].map(([k, l]) => `<button type="button" data-lng="${k}" aria-selected="${(o.lang_default || "ar") === k}">${l}</button>`).join("")}</div></div>
+        <label class="check"><input id="p-rate" type="checkbox" ${o.rate_on === false ? "" : "checked"}> <span>اسأل العميل عن تجربته بعد ما يستلم طلبه</span></label>
+        <p id="sp-err" class="err" role="alert"></p>
+        <button class="btn dark lg" type="submit" ${canEdit ? "" : "disabled"}>حفظ التنبيه والتقييم</button>
       </form>
       <form id="sb" class="form card" novalidate>
         <h2 class="card-h">صفحة العميل</h2>
@@ -470,6 +617,14 @@
     $("#lg-del").onclick = async () => {
       try { await api.setLogo(null); showLogo(null); S.me = await api.myOrg(); WP.toast("انحذف الشعار"); }
       catch (er) { $("#sb-err").textContent = WP.errText(er); }
+    };
+    let snd = o.alert_sound || "pager", lng = o.lang_default || "ar";
+    $$("[data-snd]").forEach(b => b.onclick = () => { snd = b.dataset.snd; $$("[data-snd]").forEach(x => x.setAttribute("aria-checked", String(x === b))); WP.sound.unlock(); WP.sound.test(snd === "pager" ? null : snd); });
+    $$("[data-lng]").forEach(b => b.onclick = () => { lng = b.dataset.lng; $$("[data-lng]").forEach(x => x.setAttribute("aria-selected", String(x === b))); });
+    $("#sp").onsubmit = async e => {
+      e.preventDefault();
+      try { await api.updatePrefs({ alert_sound: snd, lang_default: lng, rate_on: $("#p-rate").checked }); S.me = await api.myOrg(); WP.toast("انحفظت إعدادات التنبيه"); $("#sp-err").textContent = ""; }
+      catch (er) { $("#sp-err").textContent = WP.errText(er); }
     };
     let color = o.color;
     $$("[data-color]").forEach(b => b.onclick = () => { color = b.dataset.color; $$("[data-color]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); });

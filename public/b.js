@@ -13,7 +13,7 @@
   try {
     const b = await api.getBranch(code);
     if (!b) { $("#venue").textContent = ""; setErr("b_badcode"); $("#go").disabled = true; return; }
-    br = b; paint();
+    br = b; if (b.lang_default) I18N.useDefault(b.lang_default); paint();
     if (b.logo && /^data:image\/(png|jpeg|webp);base64,/.test(b.logo)) { $("#logo").src = b.logo; $("#logo").classList.remove("hide"); }
   } catch (e) { $("#e").textContent = WP.errText(e); }
   $("#n").focus();

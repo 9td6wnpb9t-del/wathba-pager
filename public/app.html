@@ -43,6 +43,15 @@
     <label class="field">اسم الفرع<input id="ob-branch" class="input" maxlength="60" placeholder="الفرع الرئيسي"></label>
     <p id="ob-err" class="err" role="alert"></p>
     <button class="btn primary lg block" type="submit">ابدأ</button>
+    <button id="ob-join-t" class="link" type="button">موظف؟ عندك كود دعوة من صاحب المحل</button>
+  </form>
+  <form id="join-form" class="auth-card hide" novalidate>
+    <h1>انضم لفريق المحل</h1>
+    <p class="muted">اكتب كود الدعوة اللي أعطاك إياه صاحب المحل أو المدير.</p>
+    <label class="field">كود الدعوة<input id="jn-code" class="input" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="XXXXXXXX" required></label>
+    <p id="jn-err" class="err" role="alert"></p>
+    <button class="btn primary lg block" type="submit">انضم</button>
+    <button id="jn-back" class="link" type="button">أنا صاحب المحل، عندي كود تفعيل</button>
   </form>
 </section>
 
@@ -55,6 +64,7 @@
     <a href="#/kitchen" data-r="kitchen">شاشة المطبخ</a>
     <a href="#/analytics" data-r="analytics">التحليلات</a>
     <a href="#/branches" data-r="branches">الفروع والأكواد</a>
+    <a href="#/team" data-r="team">الفريق والأجهزة</a>
     <a href="#/settings" data-r="settings">الإعدادات</a>
     <button id="logout" class="side-out" type="button">تسجيل خروج</button>
   </nav>

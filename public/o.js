@@ -20,7 +20,7 @@
   }
 
   $("#btn-arm").onclick = async () => {
-    WP.sound.unlock(); WP.sound.test(); WP.keepAwake();
+    WP.sound.unlock(); WP.sound.test(last && last.alert_sound); WP.keepAwake();
     armed = true; localStorage.setItem(armKey, "1"); setArmedUi();
     // على الأجهزة اللي تدعم الإشعارات بدون تثبيت (أندرويد والكمبيوتر) نطلبها مباشرة
     const iosBrowser = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.navigator.standalone;
@@ -50,6 +50,7 @@
 
   function render(o) {
     if (!o) { show("missing"); return; }
+    if (!last && o.lang_default) I18N.useDefault(o.lang_default);
     $("#venue").textContent = (I18N.lang === "en" && brand && brand.name_en) || o.org || "";
     $("#branch").textContent = o.branch || "";
     const lbl = o.number || o.name || "";
@@ -73,14 +74,14 @@
       const recalled = o.calls > lastCalls && lastCalls > 0;
       if (!last || last.status !== "ready" || recalled) {
         saidComing = o.alert === "coming" && !recalled;
-        if (!saidComing) { WP.sound.ring(); flashTitle(true); document.body.classList.add("flash"); }
+        if (!saidComing) { WP.sound.ring(o.alert_sound); flashTitle(true); document.body.classList.add("flash"); }
         api.ack(token, "delivered").catch(() => {});
       }
       if (document.visibilityState === "visible") api.ack(token, "seen").catch(() => {});
       setComingUi();
     } else if (o.status === "picked") {
       WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash");
-      show(o.rated && !stars ? "done" : "rate");
+      show((o.rated && !stars) || o.rate_on === false ? "done" : "rate");
     } else if (o.status === "cancelled") { WP.sound.stop(); flashTitle(false); document.body.classList.remove("flash"); if (window.Snake && Snake.isOpen) Snake.close(); show("cancel"); }
     lastCalls = o.calls; last = o;
   }
@@ -166,6 +167,8 @@
   if (!token) { show("missing"); return; }
   api.getBrand(token).then(b => { brand = b; renderBrand(); }).catch(() => {});
   if (armed) WP.keepAwake();
-  api.openOrder(token).catch(() => {});
+  let dev = null; try { dev = localStorage.getItem("wp_dev"); if (!dev) { dev = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem("wp_dev", dev); } } catch (e) {}
+  const plat = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "ios" : /Android/i.test(navigator.userAgent) ? "android" : "other";
+  api.openOrder(token, dev, plat).catch(() => {});
   tick();
 })();

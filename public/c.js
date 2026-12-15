@@ -38,4 +38,6 @@
   WP.keepAwake();
   document.addEventListener("click", () => WP.keepAwake(), { once: true });
   load(); setInterval(load, 1500);
+  const ping = () => api.pingScreen && api.pingScreen(token, "counter").catch(() => {});
+  ping(); setInterval(ping, 60000);
 })();

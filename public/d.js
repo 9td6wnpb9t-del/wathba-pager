@@ -48,4 +48,6 @@
   }
   if (!token) { $("#bad").classList.remove("hide"); return; }
   load(); setInterval(load, 3000);
+  const ping = () => token && api.pingScreen && api.pingScreen(token, "display").catch(() => {});
+  ping(); setInterval(ping, 60000);
 })();

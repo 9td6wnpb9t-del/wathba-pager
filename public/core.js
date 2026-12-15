@@ -33,6 +33,10 @@
     if (/code_suspended/.test(m)) return "هذا الكود موقوف مؤقتاً";
     if (/code_rate/.test(m)) return "محاولات كثيرة بكود غير صحيح. انتظر ربع ساعة وجرّب";
     if (/already_member|already_linked/.test(m)) return "حسابك مربوط بمحل من قبل";
+    if (/invite_invalid/.test(m)) return "كود الدعوة غير صحيح أو انتهى. اطلب كود جديد من صاحب المحل";
+    if (/too_many/.test(m)) return "عندك دعوات كثيرة ما انستخدمت. احذف القديمة أول";
+    if (/bad_role/.test(m)) return "ما تقدر تغيّر هذي الصلاحية";
+    if (/Could not find the function|PGRST202|does not exist/i.test(m)) return "هذي الميزة تحتاج تحديث قاعدة البيانات أول";
     if (/duplicate_active/.test(m)) return "هذا الرقم موجود في الطلبات الحالية";
     if (/too_soon/.test(m)) return "انتظر ثواني قبل النداء مرة ثانية";
     if (/confirm_email|Email not confirmed|email_not_confirmed/i.test(m)) return "أكّد إيميلك من الرسالة اللي وصلتك، وبعدها سجّل دخول";
@@ -86,21 +90,26 @@
       if (kind === "soft") { note(880, t0, 0.12, 0.35, "sine"); note(1175, t0 + 0.16, 0.16, 0.35, "sine"); return 0.4; }
       if (kind === "kitchen") { note(660, t0, 0.16, 0.85, "triangle"); note(880, t0 + 0.2, 0.16, 0.85, "triangle"); note(1175, t0 + 0.4, 0.3, 0.85, "triangle"); return 0.75; }
       if (kind === "chime") { note(784, t0, 0.18, 0.6, "sine"); note(1047, t0 + 0.2, 0.3, 0.6, "sine"); return 0.55; }
+      // أصوات تنبيه العميل اللي يختارها المحل
+      if (kind === "marimba") { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => note(f, t0 + i * 0.13, 0.12, 0.9, "sine")); return 0.9; }
+      if (kind === "crystal") { [1568, 2093, 2637, 2093, 2637, 3136].forEach((f, i) => note(f, t0 + i * 0.11, 0.1, 0.7, "triangle")); return 0.8; }
+      if (kind === "classic") { for (let i = 0; i < 2; i++) { const a = t0 + i * 0.55; for (let k = 0; k < 8; k++) { note(440, a + k * 0.05, 0.045, 0.6, "square"); note(480, a + k * 0.05, 0.045, 0.4, "square"); } } return 1.05; }
       // النغمة القوية
       for (let i = 0; i < 4; i++) note(2100, t0 + i * 0.12, 0.07, 0.9);
       for (let i = 0; i < 4; i++) note(2700, t0 + 0.56 + i * 0.12, 0.07, 0.9);
       return 1.05;
     },
-    ring() {
+    ring(kind) {
       this.stop();
+      const k = ["marimba", "crystal", "classic"].includes(kind) ? kind : "ring";
       const once = () => {
-        this.beep("ring");
+        this.beep(k);
         try { navigator.vibrate && navigator.vibrate([600, 150, 600, 150, 900]); } catch (e) {}
       };
       once(); loopTimer = setInterval(once, 1600);
     },
-    test() { // تجربة قصيرة لما العميل يفعّل التنبيه
-      this.beep("ring");
+    test(kind) { // تجربة قصيرة لما العميل يفعّل التنبيه
+      this.beep(["marimba", "crystal", "classic"].includes(kind) ? kind : "ring");
       try { navigator.vibrate && navigator.vibrate(300); } catch (e) {}
     },
     stop() { if (loopTimer) clearInterval(loopTimer); loopTimer = null; try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} }
@@ -204,7 +213,22 @@
       savePush: (token, s) => rpc("save_push", { p_token: token, p_endpoint: s.endpoint, p_p256dh: s.keys.p256dh, p_auth: s.keys.auth }),
       getDisplay: token => rpc("get_display", { p_token: token }),
       getCounter: token => rpc("get_counter", { p_token: token }),
-      openOrder: token => rpc("open_order", { p_token: token })
+      // نسجّل جهاز العميل ونوع جواله؛ لو قاعدة البيانات ما تحدّثت بعد نرجع للطريقة القديمة
+      async openOrder(token, device, platform) {
+        try { return await rpc("open_order", { p_token: token, p_device: device || null, p_platform: platform || "other" }); }
+        catch (e) { return rpc("open_order", { p_token: token }); }
+      },
+      statsMore: (branchId, days) => rpc("stats_more", { p_branch: branchId, p_days: days }),
+      ordersList: (branchId, days, offset, status) => rpc("orders_list", { p_branch: branchId, p_days: days, p_offset: offset || 0, p_status: status || null }),
+      updatePrefs: f => rpc("update_prefs", { p_sound: f.alert_sound, p_lang: f.lang_default, p_rate_on: f.rate_on }),
+      touch: () => rpc("touch_member"),
+      team: () => rpc("team_list"),
+      createInvite: role => rpc("create_invite", { p_role: role }),
+      cancelInvite: code => rpc("cancel_invite", { p_code: code }),
+      joinInvite: code => rpc("join_invite", { p_code: code }),
+      setRole: (user, role) => rpc("set_member_role", { p_user: user, p_role: role }),
+      removeMember: user => rpc("remove_member", { p_user: user }),
+      pingScreen: (token, kind) => rpc("ping_screen", { p_token: token, p_kind: kind })
     };
   }
 
@@ -290,9 +314,9 @@
       getOrder: token => get(db => {
         const o = db.orders.find(x => x.token === token); if (!o) return null;
         const b = db.branches.find(x => x.id === o.branch_id);
-        return { number: o.number, name: o.name, status: o.status, alert: o.alert, calls: o.calls, created_at: o.created_at, ready_at: o.ready_at, org: db.org.name, color: db.org.color, branch: b.name, google_url: db.org.google_url, rate_min: db.org.rate_min, rated: db.ratings.some(r => r.order_id === o.id) };
+        return { number: o.number, name: o.name, status: o.status, alert: o.alert, calls: o.calls, created_at: o.created_at, ready_at: o.ready_at, org: db.org.name, color: db.org.color, branch: b.name, google_url: db.org.google_url, rate_min: db.org.rate_min, alert_sound: db.org.alert_sound || "pager", lang_default: db.org.lang_default || "ar", rate_on: db.org.rate_on !== false, rated: db.ratings.some(r => r.order_id === o.id) };
       }),
-      getBranch: code => get(db => { const b = db.branches.find(x => x.code === String(code).toUpperCase()); return b ? { org: db.org.name, branch: b.name, color: db.org.color, logo: db.org.logo || null, name_en: db.org.name_en || null } : null; }),
+      getBranch: code => get(db => { const b = db.branches.find(x => x.code === String(code).toUpperCase()); return b ? { org: db.org.name, branch: b.name, color: db.org.color, logo: db.org.logo || null, name_en: db.org.name_en || null, lang_default: db.org.lang_default || "ar" } : null; }),
       getBrand: token => get(db => { const o = db.orders.find(x => x.token === token); if (!o) return null; const L = Object.assign({}, db.org.links || {}); if (!L.maps && db.org.google_url) L.maps = db.org.google_url; return { logo: db.org.logo || null, name_en: db.org.name_en || null, links: L }; }),
       updateBrand: (nameEn, links) => tx(db => { const out = {}; ["menu", "maps", "website", "instagram", "tiktok", "snapchat"].forEach(k => { const v = String((links || {})[k] || "").trim(); if (v) { if (!/^https:\/\/[^\s<>"]+$/.test(v)) throw new Error("bad_link"); out[k] = v; } }); db.org.name_en = (nameEn || "").trim() || null; db.org.links = out; }),
       setLogo: logo => tx(db => { db.org.logo = logo || null; }),
@@ -323,7 +347,51 @@
         const ok = last && !last.claimed && (last.status === "waiting" || last.status === "ready");
         return { org: db.org.name, branch: b.name, color: db.org.color, order: ok ? { label: last.number || last.name, token: last.token, created_at: last.created_at } : null };
       }),
-      openOrder: token => tx(db => { const o = db.orders.find(x => x.token === token); if (o) o.claimed = true; }),
+      openOrder: (token, device, platform) => tx(db => { const o = db.orders.find(x => x.token === token); if (o) { o.claimed = true; o.device = o.device || device || null; o.platform = o.platform || platform || null; } }),
+      statsMore: (branchId, days) => get(db => {
+        const now_ = Date.now(), from = now_ - days * 864e5, prevFrom = now_ - 2 * days * 864e5;
+        const inB = x => x.branch_id === branchId;
+        const o = db.orders.filter(x => inB(x) && new Date(x.created_at) >= from && x.status !== "cancelled");
+        const p = db.orders.filter(x => inB(x) && new Date(x.created_at) >= prevFrom && new Date(x.created_at) < from && x.status !== "cancelled");
+        const avg = a => a.length ? Math.round(a.reduce((s, v) => s + v, 0) / a.length) : 0;
+        const prep = a => avg(a.filter(x => x.ready_at).map(x => (new Date(x.ready_at) - new Date(x.created_at)) / 1000));
+        const pick = a => avg(a.filter(x => x.ready_at && x.picked_at).map(x => (new Date(x.picked_at) - new Date(x.ready_at)) / 1000));
+        const rs = db.ratings.filter(r => o.some(x => x.id === r.order_id));
+        const dist = {}; [1, 2, 3, 4, 5].forEach(n => { dist[n] = rs.filter(r => r.stars === n).length; });
+        const hours = {}; o.filter(x => x.ready_at).forEach(x => { const h = new Date(x.created_at).getHours(); (hours[h] = hours[h] || []).push((new Date(x.ready_at) - new Date(x.created_at)) / 1000); });
+        const devs = {}; o.filter(x => x.device).forEach(x => { devs[x.device] = devs[x.device] || { n: 0, last: x.created_at }; devs[x.device].n++; if (x.created_at > devs[x.device].last) devs[x.device].last = x.created_at; });
+        const ret = Object.keys(devs).filter(d => db.orders.filter(x => x.device === d).length > 1).length;
+        return {
+          prev: { orders: p.length, avg_prep: prep(p), avg_pickup: pick(p), customers: new Set(p.filter(x => x.device).map(x => x.device)).size },
+          cancelled: db.orders.filter(x => inB(x) && new Date(x.created_at) >= from && x.status === "cancelled").length,
+          google_n: db.org.google_url ? rs.filter(r => r.stars >= db.org.rate_min).length : 0,
+          rating_dist: dist,
+          prep_by_hour: Object.keys(hours).map(h => ({ h: +h, s: avg(hours[h]) })),
+          platform: { ios: o.filter(x => x.platform === "ios").length, ios_push: 0, android: o.filter(x => x.platform === "android").length, other: o.filter(x => x.platform === "other").length },
+          scanned: o.filter(x => x.device).length,
+          customers: { total: Object.keys(devs).length, returning: ret, visits: o.filter(x => x.device).length, avg_gap_days: null, weekly: [], top: Object.values(devs).sort((a, b) => b.n - a.n).slice(0, 10).map(d => ({ visits: d.n, last: d.last })) }
+        };
+      }),
+      ordersList: (branchId, days, offset, status) => get(db => {
+        const from = Date.now() - days * 864e5;
+        return db.orders.filter(x => x.branch_id === branchId && new Date(x.created_at) >= from)
+          .filter(x => !status || (status === "cancelled" ? x.status === "cancelled" : db.ratings.some(r => r.order_id === x.id)))
+          .sort((a, b) => a.created_at < b.created_at ? 1 : -1).slice(offset || 0, (offset || 0) + 20)
+          .map(x => { const r = db.ratings.find(q => q.order_id === x.id); return { label: x.number || x.name, status: x.status, alert: x.alert, created_at: x.created_at, ready_at: x.ready_at, picked_at: x.picked_at, stars: r ? r.stars : null, note: r ? r.note : null }; });
+      }),
+      updatePrefs: f => tx(db => { Object.assign(db.org, { alert_sound: f.alert_sound || db.org.alert_sound, lang_default: f.lang_default || db.org.lang_default, rate_on: f.rate_on != null ? f.rate_on : db.org.rate_on }); }),
+      touch: () => Promise.resolve(),
+      team: () => get(db => ({
+        members: [{ user_id: "demo", email: db.user ? db.user.email : "", role: "owner", last_seen: now(), me: true }],
+        invites: (db.invites || []).filter(i => new Date(i.expires_at) > Date.now()),
+        screens: db.branches.map(b => ({ branch: b.name, counter_seen: b.counter_seen || null, display_seen: b.display_seen || null }))
+      })),
+      createInvite: role => tx(db => { const code = tok().slice(0, 8).toUpperCase().replace(/[-_]/g, "X"); (db.invites = db.invites || []).unshift({ code, role, expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); return code; }),
+      cancelInvite: code => tx(db => { db.invites = (db.invites || []).filter(i => i.code !== code); }),
+      joinInvite: () => fail("invite_invalid"),
+      setRole: () => Promise.resolve(),
+      removeMember: () => Promise.resolve(),
+      pingScreen: (token, kind) => tx(db => { const b = db.branches.find(x => x.display_token === token); if (b) b[kind + "_seen"] = now(); }),
       _reset() { localStorage.removeItem(KEY); fire(); }
     };
   }
