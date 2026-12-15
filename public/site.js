@@ -70,7 +70,7 @@
   document.querySelectorAll(".sec h2, .close h2").forEach(h => blurIn(h, { trigger: true, blur: 8, stagger: 0.06 }));
   document.querySelectorAll(".sec .sub, .close .sub, .close .acts, .sec .more").forEach(el =>
     G.from(el, { opacity: 0, y: 18, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } }));
-  document.querySelectorAll(".feat, .steps").forEach(list =>
+  document.querySelectorAll(".feat, .steps, .plans").forEach(list =>
     G.from(list.children, { opacity: 0, y: 20, duration: 0.7, ease: "power3.out", stagger: 0.07, scrollTrigger: { trigger: list, start: "top 85%", once: true } }));
 
   /* الصور العريضة: تنكشف من تحت وتصغر شوي لمكانها */

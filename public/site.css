@@ -100,6 +100,24 @@ h3{font-size:1.25rem;line-height:1.45}
 .steps li::before{content:counter(s,arabic-indic);display:block;font-family:var(--head);font-size:1.875rem;color:var(--gold);line-height:1;margin-bottom:12px}
 .steps p{color:var(--muted);font-size:1rem;margin-top:6px}
 
+/* plans */
+.plans{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:clamp(36px,5vh,56px);align-items:stretch}
+.plan{display:flex;flex-direction:column;gap:10px;padding:28px 26px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface)}
+.plan.top{border-color:var(--gold);background:linear-gradient(var(--surface-2),var(--surface))}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.price b{font-family:var(--head);font-weight:500;font-size:clamp(2.6rem,4vw,3.25rem);line-height:1;color:var(--ink)}
+.plan.top .price b{color:var(--gold-2)}
+.price span,.for{color:var(--muted)}
+.for{font-size:1rem}
+.tiers{list-style:none;border-top:1px solid var(--line);margin-top:6px}
+.tiers li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9375rem}
+.tiers span{color:var(--muted)}
+.tiers b{font-weight:600;white-space:nowrap}
+.tiers i{font-style:normal;color:var(--gold);font-size:.8125rem;margin-inline-start:4px}
+.save{color:var(--gold-2);font-size:.9375rem;margin-top:6px}
+.inc{color:var(--muted);font-size:.9375rem;margin-top:auto;padding-top:14px}
+.plan .btn{margin-top:14px;width:100%}
+
 /* close */
 .close{padding:clamp(80px,13vh,150px) 0;border-top:1px solid var(--line);text-align:center}
 .close .acts{justify-content:center}
@@ -120,7 +138,8 @@ h3{font-size:1.25rem;line-height:1.45}
   .hero .pic{margin-inline-end:0}
   .split .media{order:2}
   .feat li{grid-template-columns:minmax(0,1fr);gap:2px}
-  .steps{grid-template-columns:minmax(0,1fr)}
+  .steps,.plans{grid-template-columns:minmax(0,1fr)}
+  .plan.top{order:-1}
 }
 @media (max-width:420px){.nav .quiet-nav{display:none}}
 @media (prefers-reduced-transparency:reduce){.nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}.nav::after{display:none}}
