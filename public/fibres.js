@@ -97,10 +97,10 @@ const beats = {};
 document.querySelectorAll("[data-beat]").forEach(el => {
   const lines = [...el.querySelectorAll(".scr")].map(n => {
     const txt = n.textContent.trim();
-    n.setAttribute("aria-label", txt);
     n.textContent = "";
+    const sr = document.createElement("span"); sr.className = "sr"; sr.textContent = txt + " ";
     const vis = document.createElement("span"); vis.setAttribute("aria-hidden", "true");
-    n.appendChild(vis);
+    n.append(sr, vis);
     return { n, vis, txt, last: "" };
   });
   beats[el.dataset.beat] = { el, lines, on: false, t0: 0, fades: [...el.querySelectorAll(".fade")], wipe: el.querySelector(".wipe"), late: el.querySelector(".late") };
@@ -359,8 +359,11 @@ function tex(w, h) {
   return { t, f, w, h };
 }
 let W = 0, H = 0, DPR = 1, HH = 6 * Math.tan(15 * Math.PI / 180), HW = HH, portrait = false, K = 1;
+let lastW = 0, lastH = 0;
 function resize() {
   const vw = innerWidth, vh = innerHeight;
+  if (vw === lastW && Math.abs(vh - lastH) < 160 && lastH) return;
+  lastW = vw; lastH = vh;
   portrait = vw <= 820 || vw / vh < 1;
   K = 0.22 * vh;
   story.style.height = (18 * K + vh) + "px";
