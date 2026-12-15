@@ -1,6 +1,7 @@
 /* Hallmark v2.0.0 | redesign of tasaq.net and pager.tasaq.net, 3D removed by request | theme: custom, quiet luxury (warm near-black, one gold signal, Alexandria over IBM Plex Sans Arabic) | genre: modern-minimal | signature: the real product screens, Ops dashboard and the pager's "طلبك جاهز" phone, shown large | deal: manual, skill references unavailable */
 /* critique: the products carry the page; screens are real captures from demo mode and say so; no invented numbers, quotes or logos; one entrance on the hero picture only */
 /* answered: figures inside the screenshots are the products' own demo data, captioned as demo */
+/* motion pass: GSAP + ScrollTrigger reveals, Lenis smooth wheel scroll, BlurText and SpotlightCard ported from React Bits; all content visible without scripts, nothing moves under reduced motion */
 /* apple-design pass: press feedback on pointer-down, translucent nav with a scroll-edge fade instead of a hairline, critically damped spring for the one entrance, rem type that follows the reader's text size, no letter-spacing on Arabic (it breaks the joins), reduced transparency and higher contrast honoured */
 :root{
   --bg:#0f0e0c;--surface:#171512;--surface-2:#1e1b17;--line:rgba(242,239,233,.09);--line-2:rgba(242,239,233,.16);
@@ -15,6 +16,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{overflow-x:clip;background:var(--bg)}
 html{scroll-padding-top:calc(var(--nav-h) + 16px)}
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto}
+.lenis.lenis-stopped{overflow:clip}
+.lenis.lenis-smooth iframe{pointer-events:none}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{color:var(--ink);font-family:var(--sans);font-size:1.0625rem;line-height:1.75;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 img{display:block;max-width:100%;height:auto}
@@ -68,6 +73,14 @@ h3{font-size:1.25rem;line-height:1.45}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:center}
 .hero .pic{margin-inline-end:calc(var(--gut) * -1.6)}
 .rise{animation:rise .8s var(--spring) .1s both}
+.js .rise{animation:none}
+.js:not(.ready) .hero h1,.js:not(.ready) .hero .lede,.js:not(.ready) .hero .acts,.js:not(.ready) .hero .pic{opacity:0}
+.js.safe .hero h1,.js.safe .hero .lede,.js.safe .hero .acts,.js.safe .hero .pic{opacity:1}
+.w{display:inline-block}
+.spot{position:relative;isolation:isolate}
+.spot-light,.spot-edge{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0}
+.spot-light{z-index:1;background:radial-gradient(circle 280px at var(--sx,50%) var(--sy,50%),var(--gold-2),transparent 70%);mix-blend-mode:screen}
+.spot-edge{z-index:2;padding:1px;background:radial-gradient(circle 180px at var(--sx,50%) var(--sy,50%),var(--gold-2),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.985)}}
 
 /* sections */
